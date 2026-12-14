@@ -57,7 +57,7 @@ def huber_grad(s, a):
 
 def cost_grad(s, A, AH, y, lam, a):
     """Complex gradient  AH(A(s) - y) + lam * huber_grad(s, a)."""
-    raise NotImplementedError
+    return AH(A(s) - y) + lam * huber_grad(s, a)
 
 
 # ---------------------------------------------------------------- step 3d
