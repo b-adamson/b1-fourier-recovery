@@ -37,7 +37,10 @@ def dft_matrix_2d(ny, nx):
 # ---------------------------------------------------------------- step 3
 def cost(s, A, y, lam):
     """C(s) = 0.5 * ||A(s) - y||_2^2 + lam * ||s||_1   (exact L1, real scalar)."""
-    raise NotImplementedError
+    residual = A(s) - y
+    data_consistency = 0.5 * np.sum(np.abs(residual)**2)
+    sparsity = lam * np.sum(np.abs(s))
+    return data_consistency + sparsity
 
 
 def huber(s, a):
