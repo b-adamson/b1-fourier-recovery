@@ -45,7 +45,8 @@ def cost(s, A, y, lam):
 
 def huber(s, a):
     """Elementwise Huber function h(s_j) for complex s (array, same shape)."""
-    raise NotImplementedError
+    r = np.abs(s)
+    return np.where(r < a, r**2 / (2 * a), r - a / 2)
 
 
 def huber_grad(s, a):
