@@ -23,11 +23,15 @@ k = x / N
 
 Sf = F @ s
 ref = common.fft1c(s)
+s_rec = np.linalg.inv(F) @ Sf
 
 forward_error = np.abs(Sf - ref).max()
 print(f"Maximum forward error: {forward_error:.2e}")
 
-fig, ax = plt.subplots(2, 1, figsize=(7, 5), sharex=True)
+inverse_error = np.abs(s_rec - s).max()
+print("Maximum inverse error:", inverse_error)
+
+fig, ax = plt.subplots(3, 1, figsize=(10, 9))
 
 ax[0].plot(k, np.abs(Sf), label="DFT matrix")
 ax[0].plot(k, np.abs(ref), "o", label="FFT")
@@ -38,6 +42,16 @@ ax[1].plot(k, np.angle(Sf), label="DFT matrix")
 ax[1].plot(k, np.angle(ref), "o", label="FFT")
 ax[1].set_ylabel("phase (rad)")
 ax[1].set_xlabel("k")
+
+ax[2].plot(x, np.abs(s_rec), label="Recovered signal")
+ax[2].plot(x, s, "o", label="Original signal")
+ax[2].set_xlabel("x")
+ax[2].set_ylabel("Signal amplitude")
+ax[2].legend()
+
+figs = Path("../report/figs")
+figs.mkdir(parents=True, exist_ok=True)
+fig.savefig(figs / "dft_validation.pdf")
 
 fig.tight_layout()
 plt.show()
