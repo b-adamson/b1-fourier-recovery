@@ -24,4 +24,15 @@ scripts and plots, validation, interpretation and report text.
 
 ## Later code-generation prompts
 
--
+### 2026-12-14: presentational fixes to my scripts
+
+Prompt: "In `01_dft_validation.py`, `02_undersampling.py` and
+`03_reconstruction.py`, make three presentational fixes only, without changing
+any computation: (1) plot the true signal as `np.abs(s)` to remove the
+ComplexWarning; (2) in `03_reconstruction.py`, plot the convergence curve as
+`costs - costs.min() + 1e-16` on the log axis, with the y-label updated to
+match; (3) format the printed error and NRMSE values to 3 significant figures
+in scientific notation. Then add this prompt to `AI_PROMPTS.md`."
+
+Changed: plot calls for the true signal (`np.abs(s)`), the convergence-plot
+y-values and y-label in `03`, and print formatting (`:.2e`). No computation changed.

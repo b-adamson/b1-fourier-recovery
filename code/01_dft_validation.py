@@ -29,7 +29,7 @@ forward_error = np.abs(Sf - ref).max()
 print(f"Maximum forward error: {forward_error:.2e}")
 
 inverse_error = np.abs(s_rec - s).max()
-print("Maximum inverse error:", inverse_error)
+print(f"Maximum inverse error: {inverse_error:.2e}")
 
 fig, ax = plt.subplots(3, 1, figsize=(10, 9))
 
@@ -44,7 +44,7 @@ ax[1].set_ylabel("phase (rad)")
 ax[1].set_xlabel("k")
 
 ax[2].plot(x, np.abs(s_rec), label="Recovered signal")
-ax[2].plot(x, s, "o", label="Original signal")
+ax[2].plot(x, np.abs(s), "o", label="Original signal")
 ax[2].set_xlabel("x")
 ax[2].set_ylabel("Signal amplitude")
 ax[2].legend()
