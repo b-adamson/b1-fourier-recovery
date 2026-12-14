@@ -22,7 +22,10 @@ import numpy as np
 # ---------------------------------------------------------------- step 1
 def dft_matrix(N):
     """N x N complex matrix F with F @ s == common.fft1c(s)."""
-    raise NotImplementedError
+    x = np.arange(-(N // 2), N // 2)
+    k = x / N
+    table = np.outer(k, x)
+    return np.exp(-2j * np.pi * table)
 
 
 def dft_matrix_2d(ny, nx):
