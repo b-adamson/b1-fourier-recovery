@@ -51,7 +51,8 @@ def huber(s, a):
 
 def huber_grad(s, a):
     """Elementwise [grad h(s)]_j for complex s (array, same shape)."""
-    raise NotImplementedError
+    r = np.abs(s)
+    return s / np.maximum(r, a) # avoids div by 0 error
 
 
 def cost_grad(s, A, AH, y, lam, a):
