@@ -13,13 +13,13 @@ Produced (as now in the repo):
 - `common.py`: `fft1c` as given in the brief, plus the matching `ifft1c`,
   `fft2c`, `ifft2c`; the brief's 1D test signal; `angio.mat` loading;
   `vec`/`unvec` reshaping; `matrix_op` (wraps a matrix as forward/adjoint functions)
-- `test_mine.py`, `test_common.py`: property tests (agreement with the FFT,
+- `test_recon.py`, `test_common.py`: property tests (agreement with the FFT,
   finite-difference gradient checks, monotone cost, recovery of the test signal)
 - `report/main.tex`: section headings and declaration page only
 
 ## My own work
 
-`mine.py` (DFT matrices, cost, Huber, gradients, optimisers), all experiment
+`recon.py` (DFT matrices, cost, Huber, gradients, optimisers), all experiment
 scripts and plots, validation, interpretation and report text.
 
 ## Later code-generation prompts

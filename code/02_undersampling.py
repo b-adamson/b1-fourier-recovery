@@ -2,13 +2,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 import common
-import mine
+import recon
 
 rng = np.random.default_rng(0)
 
 N = 128
 s = common.spike_signal()
-F = mine.dft_matrix(N)
+F = recon.dft_matrix(N)
 x = np.arange(-N // 2, N // 2)
 
 Fu_reg = F[np.arange(0, N, 2)]

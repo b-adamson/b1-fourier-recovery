@@ -3,7 +3,7 @@ interpretation must be your own, so this one is left for you to write).
 
 Suggested contents (brief, steps 1a-1d):
   - common.spike_signal() as the test vector
-  - F = mine.dft_matrix(128); compare F @ s with common.fft1c(s)
+  - F = recon.dft_matrix(128); compare F @ s with common.fft1c(s)
     in magnitude AND phase, and report the max abs error
   - recover s with np.linalg.inv(F) and compare with the ground truth
   - save your figure(s) into ../report/figs/
@@ -13,11 +13,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 import common
-import mine
+import recon
 
 N = 128
 s = common.spike_signal()
-F = mine.dft_matrix(N)
+F = recon.dft_matrix(N)
 x = np.arange(-(N // 2), N // 2)
 k = x / N
 

@@ -1,11 +1,7 @@
-"""YOUR code. The brief requires these to be your own implementation:
-  - the DFT matrix (1D and 2D)
-  - the cost function, Huber function/gradient and cost gradient
-  - the optimiser(s)
+"""DFT matrices, cost function, Huber smoothing and optimisers for
+undersampled Fourier signal recovery.
 
-Fill each stub in, then run:  python -m pytest test_mine.py -v
-Tests for anything still raising NotImplementedError are skipped, so you can
-work through them in order.
+Tests: python -m pytest test_recon.py -v
 
 Conventions (see common.py):
   - centric ordering, k = 0 in the middle, unnormalised forward DFT
@@ -67,7 +63,15 @@ def gradient_descent(A, AH, y, lam, x0, step, n_iter, a):
     Returns (x, costs) where costs[i] = cost(x_i, A, y, lam) (exact L1 cost)
     for each iterate, so convergence can be plotted.
     """
-    raise NotImplementedError
+    x = x0.copy() # prevents overwrite
+    costs = [cost(x, A, y, lam)]
+
+    for _ in range(n_iter):
+        grad = cost_grad(x, A, AH, y, lam, a)
+        x = x - step * grad
+        costs.append(cost(x, A, y, lam))
+
+    return x, np.array(costs)
 
 
 # ---------------------------------------------------------------- optional
