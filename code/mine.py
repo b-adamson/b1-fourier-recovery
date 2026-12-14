@@ -1,0 +1,69 @@
+"""YOUR code. The brief requires these to be your own implementation:
+  - the DFT matrix (1D and 2D)
+  - the cost function, Huber function/gradient and cost gradient
+  - the optimiser(s)
+
+Fill each stub in, then run:  python -m pytest test_mine.py -v
+Tests for anything still raising NotImplementedError are skipped, so you can
+work through them in order.
+
+Conventions (see common.py):
+  - centric ordering, k = 0 in the middle, unnormalised forward DFT
+  - x = -(N/2):(N/2-1),  k = (-(N/2):(N/2-1))/N   (brief, step 1b)
+  - 2D images are flattened with common.vec (row-major), so element (iy, ix)
+    of an (ny, nx) image sits at index iy * nx + ix.
+  - solvers take the forward operator A and its adjoint AH as callables:
+    common.matrix_op(Fu) gives these for an explicit matrix. (A matrix-free FFT
+    version with the same interface is one of the extensions: yours to write.)
+"""
+import numpy as np
+
+
+# ---------------------------------------------------------------- step 1
+def dft_matrix(N):
+    """N x N complex matrix F with F @ s == common.fft1c(s)."""
+    raise NotImplementedError
+
+
+def dft_matrix_2d(ny, nx):
+    """(ny*nx) x (ny*nx) matrix F2 with
+    F2 @ common.vec(img) == common.vec(common.fft2c(img))."""
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------- step 3
+def cost(s, A, y, lam):
+    """C(s) = 0.5 * ||A(s) - y||_2^2 + lam * ||s||_1   (exact L1, real scalar)."""
+    raise NotImplementedError
+
+
+def huber(s, a):
+    """Elementwise Huber function h(s_j) for complex s (array, same shape)."""
+    raise NotImplementedError
+
+
+def huber_grad(s, a):
+    """Elementwise [grad h(s)]_j for complex s (array, same shape)."""
+    raise NotImplementedError
+
+
+def cost_grad(s, A, AH, y, lam, a):
+    """Complex gradient  AH(A(s) - y) + lam * huber_grad(s, a)."""
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------- step 3d
+def gradient_descent(A, AH, y, lam, x0, step, n_iter, a):
+    """Minimise the Huber-smoothed cost.
+
+    Returns (x, costs) where costs[i] = cost(x_i, A, y, lam) (exact L1 cost)
+    for each iterate, so convergence can be plotted.
+    """
+    raise NotImplementedError
+
+
+# ---------------------------------------------------------------- optional
+def ista(A, AH, y, lam, x0, step, n_iter, fast=False):
+    """Optional: proximal gradient (ISTA; FISTA if fast=True). Same return
+    convention as gradient_descent. Leave as NotImplementedError to skip."""
+    raise NotImplementedError

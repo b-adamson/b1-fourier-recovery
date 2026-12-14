@@ -1,0 +1,69 @@
+% B1 mini-project report: signal recovery from undersampled Fourier components.
+% 4 pages + AI declaration page BEFORE the report + extra page of code-generation prompts.
+% Build: latexmk -pdf main.tex (figures go in figs/).
+% Skeleton only: headings. All text and figures are mine.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalsize\bfseries}{\thesection}{0.5em}{}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\graphicspath{{figs/}}
+
+% placeholder box until a figure exists
+\newcommand{\fig}[2][\linewidth]{\IfFileExists{figs/#2}{\includegraphics[width=#1]{#2}}{\fbox{\parbox{#1}{\centering\vspace{1.5cm}\texttt{\detokenize{#2}}\vspace{1.5cm}}}}}
+
+\begin{document}
+\pagestyle{empty}
+
+% ---------------------------------------------------------------- AI declaration (separate page)
+\section*{Declaration of AI use}
+In preparing this work, I have used AI tools to support the following activities, where applicable:
+\begin{itemize}
+\item \textbf{Literature search and idea generation:} % TODO
+\item \textbf{Spelling and grammar:} % TODO
+\item \textbf{Writing and language refinement:} % TODO
+\item \textbf{Coding and programming:} % TODO: see ../AI_PROMPTS.md
+\item \textbf{Figures, visualisations and formatting:} % TODO
+\end{itemize}
+I have reviewed and verified all AI-assisted content and take full responsibility for the accuracy,
+integrity, and originality of the final work. All prompts used for code generation are provided as an
+additional page in this report.
+\clearpage
+
+% ---------------------------------------------------------------- report (4 pages)
+\begin{center}
+{\large\bfseries Signal Recovery from Undersampled Fourier Components}\\[2pt]
+Candidate number: % TODO
+\end{center}
+
+\section{Introduction}
+% TODO: problem in an engineering context (MRI scan time), what was done.
+
+\section{Method}
+% TODO: DFT matrix and its validation; undersampling; cost function, Huber gradient, optimiser(s), step size.
+
+\section{1D results}
+
+\section{2D reconstruction of the angiogram}
+
+\section{Measurement noise}
+
+\section{Sampling patterns}
+
+\section{Discussion}
+% TODO: difficulties, extensions with more time.
+
+\clearpage
+\section*{Appendix: prompts used for code generation}
+% TODO: paste from ../AI_PROMPTS.md
+
+\end{document}
