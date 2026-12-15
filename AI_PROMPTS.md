@@ -36,3 +36,16 @@ in scientific notation. Then add this prompt to `AI_PROMPTS.md`."
 
 Changed: plot calls for the true signal (`np.abs(s)`), the convergence-plot
 y-values and y-label in `03`, and print formatting (`:.2e`). No computation changed.
+
+### 2026-12-15: lambda sweep adjustments
+
+Prompt: "In `06_lambda_sweep.py`: (1) change the sweep to
+`lams = np.logspace(-2.5, 1.5, 12)` and `n_seeds = 3`; (2) exclude runs that hit
+the iteration limit from the mean and standard deviation using NaN masking;
+(3) remove the best-lambda vertical line and rename the best-lambda print to
+"Smallest-error lambda". Don't change the solver or any other file. Then add
+this prompt to `AI_PROMPTS.md`."
+
+Changed by Claude: (3) only, plus `np.argmin` -> `np.nanargmin` so the NaN
+masking from (2) can't select an all-NaN entry. Items (1) and (2) I had
+already made myself. Solver unchanged.
