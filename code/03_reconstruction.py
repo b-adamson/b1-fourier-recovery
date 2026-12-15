@@ -27,13 +27,14 @@ n_iter = 2000
 
 # grad descent
 s_rec, costs = recon.gradient_descent(
-    A, AH, y, lam, x0, step, n_iter, a
+    A, AH, y, lam, x0, step, n_iter, a, tol=1e-12
 )
 
 print(f"Initial NRMSE: {nrmse(x0, s):.2e}")
 print(f"Reconstructed NRMSE: {nrmse(s_rec, s):.2e}")
 print("Original spike at x = 23:", s[x == 23])
 print("Recovered spike at x = 23:", np.abs(s_rec[x == 23]))
+print("Iterations:", len(costs) - 1)
 
 fig, ax = plt.subplots(2, 1, figsize=(10, 7))
 

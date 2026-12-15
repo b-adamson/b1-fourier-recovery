@@ -57,11 +57,11 @@ def cost_grad(s, A, AH, y, lam, a):
 
 
 # ---------------------------------------------------------------- step 3d
-def gradient_descent(A, AH, y, lam, x0, step, n_iter, a):
+def gradient_descent(A, AH, y, lam, x0, step, n_iter, a, tol=None):
     """Minimise the Huber-smoothed cost.
 
-    Returns (x, costs) where costs[i] = cost(x_i, A, y, lam) (exact L1 cost)
-    for each iterate, so convergence can be plotted.
+    Returns (x, costs) where costs[i] = cost(x_i, A, y, lam)
+    for each iterate. Optional tol enables early stopping.
     """
     x = x0.copy() # prevents overwrite
     costs = [cost(x, A, y, lam)]
@@ -70,6 +70,11 @@ def gradient_descent(A, AH, y, lam, x0, step, n_iter, a):
         grad = cost_grad(x, A, AH, y, lam, a)
         x = x - step * grad
         costs.append(cost(x, A, y, lam))
+
+        if tol:
+            rel_change = abs(costs[-1] - costs[-2]) / max(abs(costs[-2]), 1e-16)
+            if rel_change < tol:
+                break
 
     return x, np.array(costs)
 
