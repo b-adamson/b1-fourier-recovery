@@ -49,3 +49,12 @@ this prompt to `AI_PROMPTS.md`."
 Changed by Claude: (3) only, plus `np.argmin` -> `np.nanargmin` so the NaN
 masking from (2) can't select an all-NaN entry. Items (1) and (2) I had
 already made myself. Solver unchanged.
+
+### 2026-12-15: angiogram figure colour scale
+
+Prompt: "In `07_angio_2d.py`, make one presentational fix only, without changing
+any computation: give all four image panels the same colour scale, using
+`vmin=0` and `vmax=np.abs(S).max()`. Then add this prompt to `AI_PROMPTS.md`."
+
+Changed by Claude: added `vmin=0, vmax=vmax` to the error panel's `imshow`
+(the other three panels already used it). No computation changed.
