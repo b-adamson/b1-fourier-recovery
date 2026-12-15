@@ -73,20 +73,20 @@ print(f"Runs reaching iteration limit: "
       f"{np.sum(iterations == n_iter)}")
 
 # plot results
-fig, ax = plt.subplots(figsize=(9, 6))
+fig, ax = plt.subplots(1, 2, figsize=(11, 4))
 
-ax.errorbar(
+ax[0].errorbar(
     lams, mean_errors, yerr=std_errors,
     fmt="o-", capsize=3, label="Mean NRMSE"
 )
 
-ax.set_xscale("log")
-ax.set_yscale("log")
-ax.set_xlabel(r"$\lambda$")
-ax.set_ylabel("NRMSE")
-ax.set_title("Effect of regularisation parameter")
-ax.legend()
-ax.grid(True)
+ax[0].set_xscale("log")
+ax[0].set_yscale("log")
+ax[0].set_xlabel(r"$\lambda$")
+ax[0].set_ylabel("NRMSE")
+ax[0].set_title("Effect of regularisation parameter")
+ax[0].legend()
+ax[0].grid(True)
 
 ax[1].loglog(lams, iterations.mean(axis=0), "o-")
 ax[1].set_xlabel(r"$\lambda$")
