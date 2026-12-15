@@ -13,6 +13,7 @@ Conventions (see common.py):
     version with the same interface is one of the extensions: yours to write.)
 """
 import numpy as np
+import common
 
 
 # ---------------------------------------------------------------- step 1
@@ -77,6 +78,24 @@ def gradient_descent(A, AH, y, lam, x0, step, n_iter, a, tol=None):
                 break
 
     return x, np.array(costs)
+
+def fft_op(mask):
+    ny, nx = mask.shape
+    n = ny * nx
+    sampled = common.vec(mask)
+
+    def A(x):
+        X = common.unvec(x, (ny, nx))
+        Xf = common.fft2c(X)
+        return common.vec(Xf)[sampled]
+
+    def AH(y):
+        Xf = np.zeros(n, dtype=complex)
+        Xf[sampled] = y
+        X = common.ifft2c(common.unvec(Xf, (ny, nx)))
+        return n * common.vec(X)
+
+    return A, AH
 
 
 # ---------------------------------------------------------------- optional
