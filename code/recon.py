@@ -27,7 +27,7 @@ def dft_matrix(N):
 def dft_matrix_2d(ny, nx):
     """(ny*nx) x (ny*nx) matrix F2 with
     F2 @ common.vec(img) == common.vec(common.fft2c(img))."""
-    raise NotImplementedError
+    return np.kron(dft_matrix(ny), dft_matrix(nx)) # kronecker identity 
 
 
 # ---------------------------------------------------------------- step 3
