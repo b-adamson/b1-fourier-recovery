@@ -76,6 +76,15 @@ Finally, the accuracy of the reconstruction is measured with NRMSE, while SSIM a
 
 
 \section{1D results}
+Regular undersampling generated exact copies of the initial spikes, each 64 samples apart and half the original intensity. The measurements cannot distinguish between the original spikes and their copies, so the true spike positions cannot be uniquely recovered. Random undersampling approximately halved the spike heights but added unwanted artefacts in the backdrop, making the spike of height 0.5 at $x = 23$ hard to distinguish. The incoherence of these artefacts allows sparsity-based reconstruction to properly distinguish the actual signal from the background.
+
+The sparsity approach reduced NRMSE from 0.713 to $4.78\times10^{-3}$, converging at 550 iterations, and the spike of height 0.5 at $x = 23$ was recovered with a reduced height (0.476) (caused by the fact that L1 regularisation introduces a shrinkage bias for non-zero values). The almost linear decrease in $C - C_{\min}$ on the log axis demonstrates convergence until precision limits are hit.
+
+Gradient descent was $\sim$266 times faster than BFGS (0.77\,s vs 204\,s). BFGS used 172,202 evals, and precision loss prevented BFGS from reaching its convergence criterion. However, BFGS had a lower exact cost (18.469 vs 18.622 for GD at $a = 10^{-2}$) since it optimised against the exact L1 objective instead of the Huber-smoothed version.
+
+I chose $a = 10^{-3}$ as the parameter since it gave an NRMSE within 7\% of BFGS but with 88\% fewer iterations than $10^{-4}$. The compromise is between how accurately L1 is approximated and how many iterations are needed. The use of step-size multipliers up to $c = 1.9$ reached that same minimum (18.48), but higher $c$ ($c > 2$) still converged, but to a slightly higher cost (18.60 and 18.68). NRMSE monotonically increased with $\lambda$ because the original signal was exactly sparse and the data had no noise. Increasing $\lambda$ therefore only increased the shrinkage bias. However, smaller $\lambda$ required more iterations (approximately proportional to $1/\lambda$). Reducing $\lambda$ by a factor of 5.1 increased the number of iterations by a factor of 4.9, suggesting an approximately inverse relationship. A non-zero $\lambda$ is needed to favour sparse solutions, since multiple signals can satisfy the same measurements. This trade-off between reconstruction error and convergence speed is further discussed in Sections 4 and 5.
+% TODO (from feedback): double "but" in the c > 2 sentence; repeated "BFGS"; repeated spike description; double brackets around 0.476; "evals" -> evaluations; name the Huber parameter; last sentence should point to the optimum in lambda (2D not exactly sparse, noise), not error vs speed; c > 2 costs need updating to 18.68 (new value 18.677 after figure change)
+
 
 \section{2D reconstruction of the angiogram}
 
