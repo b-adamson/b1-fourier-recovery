@@ -11,10 +11,7 @@ def ssim(s_rec, S):
         img, truth, data_range=truth.max()
     )
 
-
-# load saved sampling experiments
 data = np.load("../report/data/sampling_patterns.npz")
-
 names = data["names"]
 S = data["ground_truth"]
 best_recs = data["best_recs"]
@@ -27,10 +24,9 @@ for p in range(len(names)):
     for seed in range(errors.shape[1]):
         scores[p, seed] = ssim(best_recs[p, seed], S)
 
-# statistics
+# stats
 mean_nrmse = errors.mean(axis=1)
 std_nrmse = errors.std(axis=1)
-
 mean_ssim = scores.mean(axis=1)
 std_ssim = scores.std(axis=1)
 
@@ -44,13 +40,10 @@ for p, name in enumerate(names):
 print("\nNRMSE ranking:", names[np.argsort(mean_nrmse)])
 print("SSIM ranking:", names[np.argsort(-mean_ssim)])
 
-# plots
 fig, ax = plt.subplots(1, 2, figsize=(12, 5))
-
 ax[0].bar(names, mean_nrmse, yerr=std_nrmse, capsize=4)
 ax[0].set_ylabel("Mean NRMSE")
 ax[0].set_title("NRMSE (lower is better)")
-
 ax[1].bar(names, mean_ssim, yerr=std_ssim, capsize=4)
 ax[1].set_ylabel("Mean SSIM")
 ax[1].set_title("SSIM (higher is better)")
