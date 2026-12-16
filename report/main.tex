@@ -46,10 +46,34 @@ Candidate number: % TODO
 \end{center}
 
 \section{Introduction}
-% TODO: problem in an engineering context (MRI scan time), what was done.
+Magnetic resonance imaging (or MRI) doesn't directly measure image intensities but instead uses spatial frequency information in the Fourier domain (or ``k-space''). It is possible to reduce scan times and improve efficiency and patient experience by reducing the number of measurements obtained. However, zero-filled inverse FFT reconstruction from undersampled k-space produces aliasing due to missing frequency content.
+
+Compressed sensing uses prior information about the structure of the image to address this. If an image is sparse (mostly zero), you can formulate its reconstruction as an optimisation problem that balances agreement with the actual measurements against sparsity. L1 regularisation promotes solutions that are more sparse, allowing the missing information to be estimated without additional measurements.
+
+In this project, I investigated sparsity-based Fourier reconstruction, initially using a 1D signal before extending it to a realistic 2D angiogram. The impacts of optimisation parameters, noise, sampling patterns, undersampling, structural similarity, computational complexity, and total variation were all investigated.
+
 
 \section{Method}
-% TODO: DFT matrix and its validation; undersampling; cost function, Huber gradient, optimiser(s), step size.
+I implemented the discrete Fourier transform (DFT) as a matrix $F$ with elements defined using centred spatial coordinates and frequencies. Comparing against the FFT gives a maximum error of $6.3\times10^{-14}$, while inverse reconstruction gives an error of $9.4\times10^{-15}$. These errors are consistent with floating-point rounding across the whole sum, given that double-precision rounding is of the order of $10^{-16}$.
+
+The 2D DFT was implemented in Python with the Kronecker product formula $F_2 = F_y \otimes F_x$, adjusted for row-major flattening, where $x$ varies fastest. Undersampling was done by retaining a random 50\% of rows in $F$. Then I minimised the cost function:
+% TODO: cost function equation
+
+Huber smoothing was used to deal with the gradient being undefined at 0.
+% TODO: Huber smoothing formula
+
+So, overall, the gradient of the smoothed cost function was:
+% TODO: gradient formula
+
+Gradient descent was set up with the zero-filled reconstruction as the initial estimate. The step size was set to $t = 1/L$, where $L = N + \lambda/a$. Early stopping was also added by looking at the relative change in the recorded L1 cost and using a maximum iteration count. For the later experiments, a tolerance of $10^{-10}$ and a maximum of 100,000 iterations were used.
+
+To lower time and memory complexity, I used a matrix-free FFT. This reduced the computational complexity of the Fourier operations from $O(n^2)$ to $O(n \log n)$, avoiding approximately 1\,GB of matrix storage at full resolution. The forward operator selects the sampled coefficients, while the adjoint fills missing coefficients with 0, applies the inverse FFT and scales by $n$. Multiplying by $n$ accounts for the normalisation of the inverse FFT.
+
+I used unit tests to validate much of this, specifically FFT agreement, Fourier matrix orthogonality, finite-difference gradient checks, and non-increasing cost under the tested conditions. Adjoint tests also confirmed the total variation and FFT operators.
+
+Finally, the accuracy of the reconstruction is measured with NRMSE, while SSIM assesses the contrast, luminance, and overall structure of the reconstructed magnitude images.
+% TODO (from feedback): DFT formula; rounding argument middle step; "adjusted" wording; define lambda and a before use; why 1/L; zero-filled formula; stopping condition; adjoint checks are scripts not unit tests; NRMSE formula; intro list split; formal tone
+
 
 \section{1D results}
 
