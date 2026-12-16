@@ -1,17 +1,13 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 import time
 import common
 import recon
 import utils
+from utils import nrmse
 
 rng = np.random.default_rng(0)
 noise_rng = np.random.default_rng(42)
-
-
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
 
 
 # load full-resolution angiogram
@@ -131,7 +127,7 @@ for snr in snrs:
 print(f"\nTotal runtime: {time.perf_counter() - t_total:.3f} s")
 
 # output directory
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
+utils.FIGS.mkdir(parents=True, exist_ok=True)
 
 # figure 1: lambda sweep
 fig, ax = plt.subplots(figsize=(8, 5))
@@ -167,7 +163,7 @@ ax.legend()
 ax.grid(True)
 
 fig.tight_layout()
-fig.savefig("../report/figs/noise_2d_lambda.pdf")
+fig.savefig(utils.FIGS / "noise_2d_lambda.pdf")
 plt.close(fig)
 
 # figure 2: image comparison
@@ -208,14 +204,14 @@ for i, snr in enumerate(snrs):
     for axis in ax[i]:
         axis.axis("off")
 
-fig.savefig("../report/figs/noise_2d_images.pdf")
+fig.savefig(utils.FIGS / "noise_2d_images.pdf")
 plt.close(fig)
 
 # save numerical results
-Path("../report/data").mkdir(parents=True, exist_ok=True)
+utils.DATA.mkdir(parents=True, exist_ok=True)
 
 np.savez(
-    "../report/data/noise_2d.npz",
+    utils.DATA / "noise_2d.npz",
     snrs=np.array(snrs),
     lams=lams,
     sigmas=np.array([results[d]["sigma"] for d in snrs]),

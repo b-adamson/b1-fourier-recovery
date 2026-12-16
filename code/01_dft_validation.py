@@ -11,7 +11,6 @@ Suggested contents (brief, steps 1a-1d):
 
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 import common
 import recon
 import utils
@@ -50,7 +49,7 @@ ax[2].set_xlabel("x")
 ax[2].set_ylabel("Signal amplitude")
 ax[2].legend(loc="upper left")
 
-figs = Path("../report/figs")
+figs = utils.FIGS
 figs.mkdir(parents=True, exist_ok=True)
 fig.savefig(figs / "dft_validation.pdf")
 

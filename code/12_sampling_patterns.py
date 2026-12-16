@@ -1,47 +1,14 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 import time
 import common
 import recon
 import utils
-
-
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
-
-
-def uniform_mask(ny, nx, m, rng):
-    mask = np.zeros(ny * nx, dtype=bool)
-    mask[rng.choice(ny * nx, m, replace=False)] = True
-    return mask.reshape(ny, nx)
-
-
-def central_mask(ny, nx, m, rng):
-    mask = np.zeros((ny, nx), dtype=bool)
-    cy, cx = ny // 2, nx // 2
-    mask[cy-10:cy+10, cx-10:cx+10] = True
-    flat = mask.ravel()
-    flat[rng.choice(np.flatnonzero(~flat),
-                    m - flat.sum(), replace=False)] = True
-    return mask
-
-
-def variable_density_mask(ny, nx, m, rng):
-    Y, X = np.meshgrid(np.arange(ny) - ny // 2,
-                       np.arange(nx) - nx // 2, indexing="ij")
-    p = (np.exp(-(X**2 + Y**2) / (2 * 15**2)) + 0.05).ravel()
-    mask = np.zeros(ny * nx, dtype=bool)
-    mask[rng.choice(ny * nx, m, replace=False, p=p/p.sum())] = True
-    return mask.reshape(ny, nx)
-
-
-def line_mask(ny, nx, m, rng):
-    ky = np.arange(ny) - ny // 2
-    p = np.exp(-ky**2 / (2 * 15**2)) + 0.05
-    mask = np.zeros((ny, nx), dtype=bool)
-    mask[rng.choice(ny, m // nx, replace=False, p=p/p.sum()), :] = True
-    return mask
+from utils import (nrmse,
+                   uniform_mask,
+                   central_mask,
+                   variable_density_mask,
+                   line_mask)
 
 
 # setup
@@ -53,8 +20,8 @@ K = common.fft2c(S)
 vmax = np.abs(S).max()
 total_energy = np.sum(np.abs(K)**2)
 
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-Path("../report/data").mkdir(parents=True, exist_ok=True)
+utils.FIGS.mkdir(parents=True, exist_ok=True)
+utils.DATA.mkdir(parents=True, exist_ok=True)
 
 # k-space investigation
 centre = np.zeros((ny, nx), dtype=bool)
@@ -84,7 +51,7 @@ for i, (img, title) in enumerate(zip(images, titles)):
     ax[i].set_title(title)
     ax[i].axis("off")
 
-fig.savefig("../report/figs/kspace_analysis.pdf")
+fig.savefig(utils.FIGS / "kspace_analysis.pdf")
 plt.close(fig)
 
 # sampling and optimisation params
@@ -160,7 +127,7 @@ for p, (name, mask_fn) in enumerate(patterns.items()):
                 print("Iteration limit reached")
 
     # save raw results after each pattern so a stopped run keeps its data
-    np.savez("../report/data/sampling_patterns_partial.npz",
+    np.savez(utils.DATA / "sampling_patterns_partial.npz",
              names=names, lams=lams, completed=p + 1, errors=errors,
              iterations=iterations, times=times, energies=energies,
              initial_errors=initial_errors, masks=masks)
@@ -214,11 +181,11 @@ for p, name in enumerate(names):
     ax[1, p].axis("off")
 
 fig.tight_layout()
-fig.savefig("../report/figs/sampling_patterns.pdf")
+fig.savefig(utils.FIGS / "sampling_patterns.pdf")
 plt.close(fig)
 
 # save results
-np.savez("../report/data/sampling_patterns.npz",
+np.savez(utils.DATA / "sampling_patterns.npz",
          names=names, lams=lams, errors=errors,
          iterations=iterations, times=times,
          converged=iterations < n_iter,

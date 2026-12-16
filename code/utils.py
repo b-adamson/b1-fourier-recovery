@@ -1,9 +1,16 @@
-"""Shared reconstruction metrics and k-space sampling patterns."""
+"""Shared metrics, k-space sampling patterns, output paths and figure style."""
+
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 from skimage.metrics import structural_similarity
 
+
+# output folders, independent of the directory a script is run from
+REPORT = Path(__file__).resolve().parent.parent / "report"
+FIGS = REPORT / "figs"
+DATA = REPORT / "data"
 
 # applies to every figure in any script that imports this module
 plt.rcParams["savefig.bbox"] = "tight"

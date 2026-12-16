@@ -1,14 +1,12 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 import common
 import recon
 import utils
+from utils import nrmse
 
 rng = np.random.default_rng(0)
 
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
 
 N = 128
 s = common.spike_signal()
@@ -59,7 +57,7 @@ ax[1].grid(True)
 
 fig.tight_layout()
 
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-fig.savefig("../report/figs/reconstruction.pdf")
+utils.FIGS.mkdir(parents=True, exist_ok=True)
+fig.savefig(utils.FIGS / "reconstruction.pdf")
 
 plt.close(fig)

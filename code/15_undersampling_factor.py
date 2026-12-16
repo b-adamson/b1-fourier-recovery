@@ -1,38 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
-from skimage.metrics import structural_similarity
 import time
 import common
 import recon
 import utils
-
-
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
-
-
-def ssim(s_rec, S):
-    return structural_similarity(
-        np.abs(s_rec).reshape(S.shape),
-        np.abs(S), data_range=np.abs(S).max()
-    )
-
-
-def uniform_mask(ny, nx, m, rng):
-    mask = np.zeros(ny * nx, dtype=bool)
-    mask[rng.choice(ny * nx, m, replace=False)] = True
-    return mask.reshape(ny, nx)
-
-
-def central_mask(ny, nx, m, rng):
-    mask = np.zeros((ny, nx), dtype=bool)
-    cy, cx = ny // 2, nx // 2
-    mask[cy-10:cy+10, cx-10:cx+10] = True
-
-    flat = mask.ravel()
-    flat[rng.choice(np.flatnonzero(~flat), m - flat.sum(), replace=False)] = True
-    return mask
+from utils import nrmse, ssim, uniform_mask, central_mask
 
 
 # setup
@@ -145,9 +117,9 @@ for p, name in enumerate(names):
 
 print(f"\nTotal runtime: {time.perf_counter()-t_total:.2f}s")
 
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-Path("../report/data").mkdir(parents=True, exist_ok=True)
-np.savez("../report/data/undersampling_factor.npz",
+utils.FIGS.mkdir(parents=True, exist_ok=True)
+utils.DATA.mkdir(parents=True, exist_ok=True)
+np.savez(utils.DATA / "undersampling_factor.npz",
          names=names, R_values=R_values, lams=lams,
          errors=errors, scores=scores, iterations=iterations,
          best_lams=best_lams, best_errors=best_errors,
@@ -177,7 +149,7 @@ for axis in ax:
     axis.grid(True)
 
 fig.tight_layout()
-fig.savefig("../report/figs/undersampling_factor.pdf")
+fig.savefig(utils.FIGS / "undersampling_factor.pdf")
 plt.close(fig)
 
 # central-square reconstructions
@@ -199,5 +171,5 @@ for axis in ax:
     axis.axis("off")
 
 fig.tight_layout()
-fig.savefig("../report/figs/undersampling_factor_images.pdf")
+fig.savefig(utils.FIGS / "undersampling_factor_images.pdf")
 plt.close(fig)

@@ -1,14 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 import time
 import common
 import recon
 import utils
-
-
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
+from utils import nrmse
 
 
 N = 128
@@ -95,7 +91,13 @@ ax[1].grid(True)
 
 fig.tight_layout()
 
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-fig.savefig("../report/figs/lambda_sweep.pdf")
+utils.FIGS.mkdir(parents=True, exist_ok=True)
+fig.savefig(utils.FIGS / "lambda_sweep.pdf")
 
 plt.close(fig)
+
+# save numerical results
+utils.DATA.mkdir(parents=True, exist_ok=True)
+np.savez(utils.DATA / "lambda_sweep.npz",
+         lams=lams, errors=errors, iterations=iterations,
+         converged=converged, a=a, tol=tol, n_iter=n_iter)

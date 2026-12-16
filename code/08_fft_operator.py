@@ -1,16 +1,12 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 import time
 import common
 import recon
 import utils
+from utils import nrmse
 
 rng = np.random.default_rng(0)
-
-
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
 
 
 # load and flatten angiogram
@@ -127,7 +123,7 @@ for axis in ax:
 
 fig.tight_layout()
 
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-fig.savefig("../report/figs/fft_operator.pdf")
+utils.FIGS.mkdir(parents=True, exist_ok=True)
+fig.savefig(utils.FIGS / "fft_operator.pdf")
 
 plt.close(fig)

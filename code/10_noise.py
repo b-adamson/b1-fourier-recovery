@@ -1,17 +1,13 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 import time
 import common
 import recon
 import utils
+from utils import nrmse
 
 rng = np.random.default_rng(0)
 noise_rng = np.random.default_rng(42)
-
-
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
 
 
 # 1D spike signal
@@ -156,7 +152,19 @@ ax[1].grid(True)
 
 fig.tight_layout()
 
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-fig.savefig("../report/figs/noise.pdf")
+utils.FIGS.mkdir(parents=True, exist_ok=True)
+fig.savefig(utils.FIGS / "noise.pdf")
 
 plt.close(fig)
+
+# save numerical results
+utils.DATA.mkdir(parents=True, exist_ok=True)
+np.savez(utils.DATA / "noise.npz",
+         snrs=snrs, lams=lams,
+         sigmas=[results[d]["sigma"] for d in snrs],
+         errors=[results[d]["errors"] for d in snrs],
+         iterations=[results[d]["iterations"] for d in snrs],
+         best_lams=[results[d]["best_lam"] for d in snrs],
+         best_errors=[results[d]["best_error"] for d in snrs],
+         initial_errors=[results[d]["initial_error"] for d in snrs],
+         a=a, tol=tol, n_iter=n_iter)

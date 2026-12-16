@@ -3,11 +3,10 @@ from scipy.optimize import minimize
 import time
 import common
 import recon
+from utils import nrmse
 
 rng = np.random.default_rng(0)
 
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
 
 N = 128
 s = common.spike_signal()

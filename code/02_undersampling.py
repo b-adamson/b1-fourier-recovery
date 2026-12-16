@@ -1,6 +1,5 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 import common
 import recon
 import utils
@@ -35,7 +34,7 @@ ax[1].legend(title="Random undersampling")
 
 fig.tight_layout()
 
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-fig.savefig("../report/figs/undersampling.pdf")
+utils.FIGS.mkdir(parents=True, exist_ok=True)
+fig.savefig(utils.FIGS / "undersampling.pdf")
 
 plt.show()

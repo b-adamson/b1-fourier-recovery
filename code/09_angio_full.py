@@ -1,16 +1,13 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 import time
 import common
 import recon
 import utils
+from utils import nrmse
 
 rng = np.random.default_rng(0)
 
-
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
 
 # same process as step 5 but with 
 
@@ -110,7 +107,7 @@ print(f"Best NRMSE: {best_error:.3e}")
 print(f"Total runtime: {total_time:.3f} s")
 
 # output directory
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
+utils.FIGS.mkdir(parents=True, exist_ok=True)
 
 # convergence diagnostics at one lambda
 lam_diag = np.logspace(-1, 2, 8)[5]   # 13.9
@@ -126,7 +123,7 @@ ax.semilogy(ref_costs[:n_plot + 1] - ref_costs.min())
 ax.set_xlabel("Iteration")
 ax.set_ylabel(r"$C - C_{\min}$")
 ax.grid(True)
-fig.savefig("../report/figs/angio_convergence.pdf")
+fig.savefig(utils.FIGS / "angio_convergence.pdf")
 plt.close(fig)
 
 rel_changes = np.abs(np.diff(ref_costs)) / np.maximum(
@@ -144,7 +141,7 @@ ax.set_xlabel("Iteration")
 ax.set_ylabel("Relative cost change")
 ax.legend()
 ax.grid(True)
-fig.savefig("../report/figs/angio_relative_cost.pdf")
+fig.savefig(utils.FIGS / "angio_relative_cost.pdf")
 plt.close(fig)
 
 # lambda sweep plot
@@ -166,7 +163,7 @@ ax.legend()
 ax.grid(True)
 
 fig.tight_layout()
-fig.savefig("../report/figs/angio_full_lambda.pdf")
+fig.savefig(utils.FIGS / "angio_full_lambda.pdf")
 plt.close(fig)
 
 
@@ -197,5 +194,15 @@ for axis in ax:
 
 fig.tight_layout()
 
-fig.savefig("../report/figs/angio_full.pdf")
+fig.savefig(utils.FIGS / "angio_full.pdf")
 plt.close(fig)
+
+# save numerical results
+utils.DATA.mkdir(parents=True, exist_ok=True)
+np.savez(utils.DATA / "angio_full.npz",
+         lams=lams, errors=errors, converged=converged,
+         iterations=[results[lam]["iterations"] for lam in lams],
+         times=[results[lam]["time"] for lam in lams],
+         initial_error=initial_error, best_lam=best_lam,
+         x0=x0, best_rec=best_rec, ground_truth=S, mask=mask,
+         lam_diag=lam_diag, ref_costs=ref_costs, a=a, tol=tol, n_iter=n_iter)

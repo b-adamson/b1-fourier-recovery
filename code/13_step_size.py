@@ -1,15 +1,11 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 import common
 import recon
 import utils
+from utils import nrmse
 
 rng = np.random.default_rng(0)
-
-
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
 
 
 # setup
@@ -59,6 +55,7 @@ c_min = min(ref_costs.min(), *(costs.min() for costs in runs.values()))
 for c, costs in runs.items():
     ax.semilogy(costs - c_min, label=rf"$c = {c}$")
 
+ax.set_ylim(bottom=1e-12)  # below this is rounding noise
 ax.set_xlabel("Iteration")
 ax.set_ylabel(r"$C - C_{\min}$")
 ax.legend()
@@ -66,7 +63,7 @@ ax.grid(True)
 
 fig.tight_layout()
 
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-fig.savefig("../report/figs/step_size.pdf")
+utils.FIGS.mkdir(parents=True, exist_ok=True)
+fig.savefig(utils.FIGS / "step_size.pdf")
 
 plt.close(fig)

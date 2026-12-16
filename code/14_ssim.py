@@ -1,18 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
-from skimage.metrics import structural_similarity
 import utils
+from utils import ssim
 
 
-def ssim(s_rec, S):
-    img = np.abs(s_rec).reshape(S.shape)
-    truth = np.abs(S)
-    return structural_similarity(
-        img, truth, data_range=truth.max()
-    )
-
-data = np.load("../report/data/sampling_patterns.npz")
+data = np.load(utils.DATA / "sampling_patterns.npz")
 names = data["names"]
 S = data["ground_truth"]
 best_recs = data["best_recs"]
@@ -54,9 +46,9 @@ for axis in ax:
 
 fig.tight_layout()
 
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-fig.savefig("../report/figs/ssim.pdf")
+utils.FIGS.mkdir(parents=True, exist_ok=True)
+fig.savefig(utils.FIGS / "ssim.pdf")
 plt.close(fig)
 
-np.savez("../report/data/ssim.npz", names=names,
+np.savez(utils.DATA / "ssim.npz", names=names,
          nrmse=errors, ssim=scores)
