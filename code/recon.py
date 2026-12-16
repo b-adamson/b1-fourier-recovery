@@ -79,6 +79,7 @@ def gradient_descent(A, AH, y, lam, x0, step, n_iter, a, tol=None):
 
     return x, np.array(costs)
 
+
 def fft_op(mask):
     ny, nx = mask.shape
     n = ny * nx
@@ -96,6 +97,57 @@ def fft_op(mask):
         return n * common.vec(X)
 
     return A, AH
+
+
+def tv_op(shape):
+    n = np.prod(shape)
+
+    def Psi(x):
+        img = x.reshape(shape)
+        dx = np.roll(img, -1, axis=1) - img
+        dy = np.roll(img, -1, axis=0) - img
+        return np.concatenate((dx.ravel(), dy.ravel()))
+
+    def PsiH(d):
+        dx = d[:n].reshape(shape)
+        dy = d[n:].reshape(shape)
+
+        hx = np.roll(dx, 1, axis=1) - dx
+        hy = np.roll(dy, 1, axis=0) - dy
+
+        return (hx + hy).ravel()
+
+    return Psi, PsiH
+
+
+def cost_tv(s, A, y, lam, Psi):
+    residual = A(s) - y
+    return (0.5 * np.sum(np.abs(residual)**2)
+            + lam * np.sum(np.abs(Psi(s))))
+
+
+def cost_grad_tv(s, A, AH, y, lam, a, Psi, PsiH):
+    return AH(A(s) - y) + lam * PsiH(huber_grad(Psi(s), a))
+
+
+def gradient_descent_tv(A, AH, y, lam, x0, step,
+                        n_iter, a, Psi, PsiH, tol=None):
+    x = x0.copy()
+    costs = [cost_tv(x, A, y, lam, Psi)]
+
+    for _ in range(n_iter):
+        grad = cost_grad_tv(x, A, AH, y, lam, a, Psi, PsiH)
+        x = x - step * grad
+        costs.append(cost_tv(x, A, y, lam, Psi))
+
+        if tol:
+            rel_change = abs(costs[-1] - costs[-2]) / max(
+                abs(costs[-2]), 1e-16
+            )
+            if rel_change < tol:
+                break
+
+    return x, np.array(costs)
 
 
 # ---------------------------------------------------------------- optional
