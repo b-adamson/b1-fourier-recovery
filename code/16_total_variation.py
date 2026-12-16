@@ -1,23 +1,11 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 from scipy.ndimage import gaussian_filter
-from skimage.metrics import structural_similarity
 import time
 import common
 import recon
 import utils
-
-
-def nrmse(s_rec, s):
-    return np.linalg.norm(s_rec - s) / np.linalg.norm(s)
-
-
-def ssim(s_rec, S):
-    return structural_similarity(
-        np.abs(s_rec).reshape(S.shape),
-        np.abs(S), data_range=np.abs(S).max()
-    )
+from utils import nrmse, ssim
 
 
 # ------------------------------------------------ validation
@@ -133,9 +121,9 @@ for name, img in images.items():
             else:
                 step = 1 / (n + 8*lam / a)
 
-                s_rec, costs = recon.gradient_descent_tv(
+                s_rec, costs = recon.gradient_descent(
                     A, AH, y, lam, x0, step,
-                    n_iter, a, Psi, PsiH, tol=tol
+                    n_iter, a, tol=tol, Psi=Psi, PsiH=PsiH
                 )
 
             errors.append(nrmse(s_rec, s))
@@ -206,12 +194,12 @@ for i, (name, img) in enumerate(images.items()):
     for axis in ax[i]:
         axis.axis("off")
 
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-fig.savefig("../report/figs/total_variation.pdf")
+utils.FIGS.mkdir(parents=True, exist_ok=True)
+fig.savefig(utils.FIGS / "total_variation.pdf")
 plt.close(fig)
 
-Path("../report/data").mkdir(parents=True, exist_ok=True)
-np.savez("../report/data/total_variation.npz",
+utils.DATA.mkdir(parents=True, exist_ok=True)
+np.savez(utils.DATA / "total_variation.npz",
          names=list(images),
          methods=["L1", "TV"],
          lams=lams,

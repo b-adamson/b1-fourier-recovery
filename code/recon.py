@@ -58,22 +58,37 @@ def cost_grad(s, A, AH, y, lam, a):
 
 
 # ---------------------------------------------------------------- step 3d
-def gradient_descent(A, AH, y, lam, x0, step, n_iter, a, tol=None):
-    """Minimise the Huber-smoothed cost.
+def gradient_descent(A, AH, y, lam, x0, step, n_iter, a,
+                     tol=None, Psi=None, PsiH=None):
+    """Minimise the Huber-smoothed L1 or TV cost."""
 
-    Returns (x, costs) where costs[i] = cost(x_i, A, y, lam)
-    for each iterate. Optional tol enables early stopping.
-    """
-    x = x0.copy() # prevents overwrite
-    costs = [cost(x, A, y, lam)]
+    if (Psi is None) != (PsiH is None):
+        raise ValueError("Psi and PsiH must be supplied together")
+
+    x = x0.copy()
+
+    if Psi is None:
+        costs = [cost(x, A, y, lam)]
+    else:
+        costs = [cost_tv(x, A, y, lam, Psi)]
 
     for _ in range(n_iter):
-        grad = cost_grad(x, A, AH, y, lam, a)
+        if Psi is None:
+            grad = cost_grad(x, A, AH, y, lam, a)
+        else:
+            grad = cost_grad_tv(x, A, AH, y, lam, a, Psi, PsiH)
+
         x = x - step * grad
-        costs.append(cost(x, A, y, lam))
+
+        if Psi is None:
+            costs.append(cost(x, A, y, lam))
+        else:
+            costs.append(cost_tv(x, A, y, lam, Psi))
 
         if tol:
-            rel_change = abs(costs[-1] - costs[-2]) / max(abs(costs[-2]), 1e-16)
+            rel_change = abs(costs[-1] - costs[-2]) / max(
+                abs(costs[-2]), 1e-16
+            )
             if rel_change < tol:
                 break
 
@@ -128,30 +143,3 @@ def cost_tv(s, A, y, lam, Psi):
 
 def cost_grad_tv(s, A, AH, y, lam, a, Psi, PsiH):
     return AH(A(s) - y) + lam * PsiH(huber_grad(Psi(s), a))
-
-
-def gradient_descent_tv(A, AH, y, lam, x0, step,
-                        n_iter, a, Psi, PsiH, tol=None):
-    x = x0.copy()
-    costs = [cost_tv(x, A, y, lam, Psi)]
-
-    for _ in range(n_iter):
-        grad = cost_grad_tv(x, A, AH, y, lam, a, Psi, PsiH)
-        x = x - step * grad
-        costs.append(cost_tv(x, A, y, lam, Psi))
-
-        if tol:
-            rel_change = abs(costs[-1] - costs[-2]) / max(
-                abs(costs[-2]), 1e-16
-            )
-            if rel_change < tol:
-                break
-
-    return x, np.array(costs)
-
-
-# ---------------------------------------------------------------- optional
-def ista(A, AH, y, lam, x0, step, n_iter, fast=False):
-    """Optional: proximal gradient (ISTA; FISTA if fast=True). Same return
-    convention as gradient_descent. Leave as NotImplementedError to skip."""
-    raise NotImplementedError

@@ -76,9 +76,9 @@ lambda; save partial results after each pattern."
 
 ### 2026-12-16: figure presentation fixes (all experiment scripts)
 
-Tool: Claude Sonnet 5.5 (Claude Code).
+Tool: Claude Sonnet 5.5.
 
-Prompt: a pasted numbered list of figure problems to fix (summarised here):
+Prompt (summarised from a pasted numbered list of figure problems):
 save figures with a tight bounding box; constrained layout for multi-row image
 grids; remove titles (captions replace them); remove the artificial drop at the
 end of convergence plots; distinguish the two tolerance lines and correct the
@@ -92,3 +92,19 @@ box, number formatting). Added reference runs used only to obtain C_min (`03`,
 `09`, `13`) and a diagnostic section in `09` for the two convergence figures.
 Removed the `brute_force` and `sampling_nrmse` figures. Solver and experiment
 settings unchanged.
+
+### 2026-12-16: refactoring, tests and documentation
+
+Tool: Claude Sonnet 5.5.
+
+Prompt (summarised from a pasted task list, confirmed with "yes"): delete the
+local copies of helpers in the scripts; save results in `06`, `09`, `10`;
+remove the `ista` stub and its tests; update `README.md`; make paths
+independent of the working directory; merge `gradient_descent_tv` into
+`gradient_descent`; add tests for `fft_op` and `tv_op`; add docstrings in
+`recon.py`.
+
+Changed by Claude: helpers moved to `utils.py`, `np.savez` in `06`, `09`, `10`,
+`README.md`, working-directory-independent paths, tests for `fft_op` and
+`tv_op`, and removal of the `ista` stub. The solver merge and `recon.py`
+docstrings were reverted; I merged the two solvers myself afterwards.

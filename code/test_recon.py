@@ -165,14 +165,60 @@ def test_gradient_descent_recovers_spikes(lam):
     _check_solver(x, costs, s)
 
 
-@pytest.mark.parametrize("fast", [False, True])
-def test_ista_recovers_spikes(fast):
-    s, A, AH, y, N = _spike_problem()
-    lam = 2.0
-    x0 = AH(y) / N
-    x, costs = call(recon.ista, A, AH, y, lam, x0, 1.0 / N, 1000, fast=fast)
-    costs = np.real(np.asarray(costs))
+# ------------------------------------------------------------------ operators
+@pytest.mark.parametrize("shape", [(6, 8), (8, 8)])
+def test_fft_op_matches_matrix(shape):
+    n = shape[0] * shape[1]
+    rows = half_random_rows(n)
+    mask = np.zeros(n, dtype=bool)
+    mask[rows] = True
+    A, AH = recon.fft_op(mask.reshape(shape))
+    A_mat, AH_mat = common.matrix_op(recon.dft_matrix_2d(*shape)[rows])
+    x, y = random_complex(n), random_complex(len(rows))
+    np.testing.assert_allclose(A(x), A_mat(x), atol=1e-9)
+    np.testing.assert_allclose(AH(y), AH_mat(y), atol=1e-9)
+
+
+def test_tv_op_differences():
+    img = np.arange(12).reshape(3, 4)
+    Psi, _ = recon.tv_op(img.shape)
+    expected = np.concatenate((
+        (np.roll(img, -1, axis=1) - img).ravel(),
+        (np.roll(img, -1, axis=0) - img).ravel()))
+    np.testing.assert_array_equal(Psi(img.ravel()), expected)
+    np.testing.assert_array_equal(Psi(np.ones(12)), np.zeros(24))
+
+
+def test_tv_op_adjoint():
+    Psi, PsiH = recon.tv_op((5, 7))
+    x, d = random_complex(35), random_complex(70)
+    assert np.isclose(np.vdot(Psi(x), d), np.vdot(x, PsiH(d)))
+
+
+def test_tv_cost_grad_finite_difference():
+    shape, lam, a = (4, 4), 0.5, 0.05
+    A, AH = common.matrix_op(recon.dft_matrix_2d(*shape)[half_random_rows(16)])
+    Psi, PsiH = recon.tv_op(shape)
+    s, y = random_complex(16), random_complex(8)
+    g = recon.cost_grad_tv(s, A, AH, y, lam, a, Psi, PsiH)
+
+    def smooth_cost(z):
+        return (0.5 * np.sum(np.abs(A(z) - y) ** 2)
+                + lam * np.sum(recon.huber(Psi(z), a)))
+
+    np.testing.assert_allclose(g, _fd_complex_grad(smooth_cost, s),
+                               rtol=1e-5, atol=1e-5)
+
+
+def test_gradient_descent_tv_decreases_cost():
+    shape, lam, a = (6, 8), 0.5, 1e-2
+    A, AH = common.matrix_op(recon.dft_matrix_2d(*shape)[half_random_rows(48)])
+    Psi, PsiH = recon.tv_op(shape)
+    y = A(random_complex(48))
+    step = 1.0 / (48 + 8 * lam / a)
+    s_rec, costs = recon.gradient_descent(
+        A, AH, y, lam, AH(y) / 48, step, 200, a,
+        Psi=Psi, PsiH=PsiH
+    )
     assert costs[-1] < costs[0]
-    if not fast:   # FISTA is not monotone, so only ISTA gets the strict check
-        assert np.all(np.diff(costs) <= 1e-8 * costs[0] + 1e-12)
-    assert nrmse(x, s) < 0.15
+    assert np.all(np.diff(costs) <= 1e-8 * costs[0])
