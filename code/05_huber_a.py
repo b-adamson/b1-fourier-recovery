@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import common
 import recon
+import utils
 
 rng = np.random.default_rng(0)
 
@@ -69,12 +70,11 @@ for a in a_values:
     ax[0].semilogx(
         np.arange(1, len(costs)),
         costs[1:],
-        label=f"a = {a:.0e}"
+        label=rf"$a = 10^{{{np.log10(a):.0f}}}$"
     )
 
 ax[0].axhline(18.4687, linestyle="--", color="black",
               label="BFGS")
-ax[0].set_title("Effect of a on convergence")
 ax[0].set_xlabel("Iteration")
 ax[0].set_ylabel("Cost")
 ax[0].legend()
@@ -84,7 +84,6 @@ ax[0].grid(True)
 errors = [results[a]["nrmse"] for a in a_values]
 
 ax[1].loglog(a_values, errors, "o-")
-ax[1].set_title("Effect of a on reconstruction error")
 ax[1].set_xlabel("Huber parameter a")
 ax[1].set_ylabel("NRMSE")
 ax[1].grid(True)

@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 import common
 import recon
+import utils
 
 rng = np.random.default_rng(0)
 
@@ -23,16 +24,14 @@ fig, ax = plt.subplots(2, 1, figsize=(10, 6))
 
 ax[0].plot(x, np.abs(s_rec_reg), label="Reconstruction")
 ax[0].plot(x, np.abs(s), "--", label="True signal")
-ax[0].set_title("Regular undersampling")
 ax[0].set_ylabel("Signal amplitude")
-ax[0].legend()
+ax[0].legend(title="Regular undersampling")
 
 ax[1].plot(x, np.abs(s_rec_rand), label="Reconstruction")
 ax[1].plot(x, np.abs(s), "--", label="True signal")
-ax[1].set_title("Random undersampling")
 ax[1].set_ylabel("Signal amplitude")
 ax[1].set_xlabel("x")
-ax[1].legend()
+ax[1].legend(title="Random undersampling")
 
 fig.tight_layout()
 

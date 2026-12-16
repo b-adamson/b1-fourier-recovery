@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import common
 import recon
+import utils
 
 
 def nrmse(s_rec, s):
@@ -67,7 +68,7 @@ print(f"Centre sampling fraction: {centre.mean():.2%}")
 print(f"Centre energy: {np.sum(np.abs(K[centre])**2)/total_energy:.2%}")
 print(f"Outside energy: {np.sum(np.abs(K[~centre])**2)/total_energy:.2%}")
 
-fig, ax = plt.subplots(1, 4, figsize=(14, 4))
+fig, ax = plt.subplots(1, 4, figsize=(14, 4), constrained_layout=True)
 
 images = [S, np.log10(np.abs(K) + 1e-12), S_centre, S_outside]
 titles = ["Ground truth", "Log k-space magnitude",
@@ -75,13 +76,14 @@ titles = ["Ground truth", "Log k-space magnitude",
 
 for i, (img, title) in enumerate(zip(images, titles)):
     if i == 1:
-        ax[i].imshow(img, cmap="viridis")
+        im = ax[i].imshow(img, cmap="viridis")
+        fig.colorbar(im, ax=ax[i], shrink=0.75,
+                     label=r"$\log_{10}|S_f|$ (arb. units)")
     else:
         ax[i].imshow(np.abs(img), cmap="gray", vmin=0, vmax=vmax)
     ax[i].set_title(title)
     ax[i].axis("off")
 
-fig.tight_layout()
 fig.savefig("../report/figs/kspace_analysis.pdf")
 plt.close(fig)
 
@@ -195,33 +197,24 @@ for p, name in enumerate(names):
 print(f"\nBest pattern: {names[np.argmin(means)]}")
 print(f"Total runtime: {time.perf_counter()-t_total:.2f}s")
 
-# masks and reconstructions (seed 0)
+# masks and reconstructions, showing the median-NRMSE seed of each pattern
+shown = np.argsort(best_errors, axis=1)[:, n_seeds // 2]
 fig, ax = plt.subplots(2, 4, figsize=(14, 7))
 
 for p, name in enumerate(names):
-    ax[0, p].imshow(masks[p, 0], cmap="gray", vmin=0, vmax=1)
-    ax[0, p].set_title(f"{name}\nEnergy: {energies[p, 0]:.1%}")
+    seed = shown[p]
+    ax[0, p].imshow(masks[p, seed], cmap="gray", vmin=0, vmax=1)
+    ax[0, p].set_title(f"{name}\nEnergy: {energies[p, seed]:.1%}")
 
-    img = common.unvec(best_recs[p, 0], (ny, nx))
+    img = common.unvec(best_recs[p, seed], (ny, nx))
     ax[1, p].imshow(np.abs(img), cmap="gray", vmin=0, vmax=vmax)
-    ax[1, p].set_title(f"NRMSE = {best_errors[p, 0]:.3e}")
+    ax[1, p].set_title(f"NRMSE = ${utils.sig(best_errors[p, seed])}$")
 
     ax[0, p].axis("off")
     ax[1, p].axis("off")
 
 fig.tight_layout()
 fig.savefig("../report/figs/sampling_patterns.pdf")
-plt.close(fig)
-
-# NRMSE comparison
-fig, ax = plt.subplots(figsize=(9, 5))
-ax.bar(names, means, yerr=stds, capsize=5)
-ax.set_ylabel("Mean NRMSE")
-ax.set_title("Sampling pattern comparison")
-ax.tick_params(axis="x", rotation=15)
-ax.grid(True, axis="y")
-fig.tight_layout()
-fig.savefig("../report/figs/sampling_nrmse.pdf")
 plt.close(fig)
 
 # save results

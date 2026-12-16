@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import common
 import recon
+import utils
 
 rng = np.random.default_rng(0)
 
@@ -67,28 +68,6 @@ for lam in lams:
     )
     elapsed = time.perf_counter() - t0
 
-    # diagnose convergence for lambda near 13.9
-    if np.isclose(lam, 13.9, rtol=0.01):
-        rel_changes = np.abs(np.diff(costs)) / np.maximum(
-            np.abs(costs[:-1]), 1e-16
-        )
-
-        fig, ax = plt.subplots(figsize=(8, 5))
-
-        ax.semilogy(np.maximum(rel_changes, 1e-16))
-        ax.axhline(1e-12, linestyle="--", label="Strict tolerance")
-        ax.axhline(1e-9, linestyle="--", label="Relaxed tolerance")
-
-        ax.set_xlabel("Iteration")
-        ax.set_ylabel("Relative cost change")
-        ax.set_title("Stopping criterion diagnostic")
-        ax.legend()
-        ax.grid(True)
-
-        fig.tight_layout()
-        fig.savefig("../report/figs/angio_relative_cost.pdf")
-        plt.close(fig)
-
     results[lam] = {
         "reconstruction": s_rec,
         "nrmse": nrmse(s_rec, s),
@@ -133,6 +112,41 @@ print(f"Total runtime: {total_time:.3f} s")
 # output directory
 Path("../report/figs").mkdir(parents=True, exist_ok=True)
 
+# convergence diagnostics at one lambda
+lam_diag = np.logspace(-1, 2, 8)[5]   # 13.9
+n_plot = 50_000
+
+# long run: its final cost serves as C_min, its first n_plot steps are plotted
+_, ref_costs = recon.gradient_descent(
+    A, AH, y, lam_diag, x0, 1 / (n + lam_diag / a), 4 * n_plot, a
+)
+
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.semilogy(ref_costs[:n_plot + 1] - ref_costs.min())
+ax.set_xlabel("Iteration")
+ax.set_ylabel(r"$C - C_{\min}$")
+ax.grid(True)
+fig.savefig("../report/figs/angio_convergence.pdf")
+plt.close(fig)
+
+rel_changes = np.abs(np.diff(ref_costs)) / np.maximum(
+    np.abs(ref_costs[:-1]), 1e-16
+)
+stop = np.argmax(rel_changes < tol) if (rel_changes < tol).any() else n_plot
+
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.semilogy(np.arange(1, stop + 2), rel_changes[:stop + 1])
+ax.axhline(1e-12, color="C3", linestyle="--",
+           label=r"Strict tolerance, $10^{-12}$")
+ax.axhline(1e-10, color="black", linestyle=":",
+           label=r"Relaxed tolerance, $10^{-10}$")
+ax.set_xlabel("Iteration")
+ax.set_ylabel("Relative cost change")
+ax.legend()
+ax.grid(True)
+fig.savefig("../report/figs/angio_relative_cost.pdf")
+plt.close(fig)
+
 # lambda sweep plot
 fig, ax = plt.subplots(figsize=(8, 5))
 ax.semilogx(lams, errors, "-", color="C0")
@@ -143,16 +157,11 @@ if (~converged).any():
                 markerfacecolor="none", label="not converged")
 ax.axvline(
     best_lam, linestyle="--", color="black",
-    label=f"Best lambda = {best_lam:.3e}"
-)
-ax.axhline(
-    initial_error, linestyle=":", color="gray",
-    label="Zero-filled NRMSE"
+    label=rf"Best $\lambda = {utils.sig(best_lam)}$"
 )
 
 ax.set_xlabel(r"$\lambda$")
 ax.set_ylabel("NRMSE")
-ax.set_title("Full-resolution angiogram: lambda sweep")
 ax.legend()
 ax.grid(True)
 
@@ -175,9 +184,10 @@ vmax = np.abs(S).max()
 ax[0].imshow(np.abs(S), cmap="gray", vmin=0, vmax=vmax)
 ax[0].set_title("Ground truth")
 ax[1].imshow(np.abs(S0), cmap="gray", vmin=0, vmax=vmax)
-ax[1].set_title(f"Zero-filled\nNRMSE = {initial_error:.3e}")
+ax[1].set_title(f"Zero-filled\nNRMSE = ${utils.sig(initial_error)}$")
 ax[2].imshow(np.abs(S_rec), cmap="gray", vmin=0, vmax=vmax)
-ax[2].set_title(f"Reconstruction\nNRMSE = {best_error:.3e}")
+ax[2].set_title(rf"Reconstruction, $\lambda = {utils.sig(best_lam)}$" "\n"
+                f"NRMSE = ${utils.sig(best_error)}$")
 ax[3].imshow(error, cmap="gray", vmin=0, vmax=vmax)
 ax[3].set_title("Absolute error")
 for axis in ax:
@@ -185,7 +195,6 @@ for axis in ax:
 
 
 
-fig.suptitle(f"Full-resolution reconstruction: lambda = {best_lam:.3e}")
 fig.tight_layout()
 
 fig.savefig("../report/figs/angio_full.pdf")

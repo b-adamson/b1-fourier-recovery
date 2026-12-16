@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 import common
 import recon
+import utils
 
 N = 128
 s = common.spike_signal()
@@ -31,12 +32,12 @@ print(f"Maximum forward error: {forward_error:.2e}")
 inverse_error = np.abs(s_rec - s).max()
 print(f"Maximum inverse error: {inverse_error:.2e}")
 
-fig, ax = plt.subplots(3, 1, figsize=(10, 9))
+fig, ax = plt.subplots(3, 1, figsize=(10, 9), constrained_layout=True)
 
 ax[0].plot(k, np.abs(Sf), label="DFT matrix")
 ax[0].plot(k, np.abs(ref), "o", label="FFT")
-ax[0].set_ylabel("|S_f|")
-ax[0].legend()
+ax[0].set_ylabel(r"$|S_f|$")
+ax[0].legend(loc="lower right", bbox_to_anchor=(1, 1), ncol=2)
 
 ax[1].plot(k, np.angle(Sf), label="DFT matrix")
 ax[1].plot(k, np.angle(ref), "o", label="FFT")
@@ -47,11 +48,10 @@ ax[2].plot(x, np.abs(s_rec), label="Recovered signal")
 ax[2].plot(x, np.abs(s), "o", label="Original signal")
 ax[2].set_xlabel("x")
 ax[2].set_ylabel("Signal amplitude")
-ax[2].legend()
+ax[2].legend(loc="upper left")
 
 figs = Path("../report/figs")
 figs.mkdir(parents=True, exist_ok=True)
 fig.savefig(figs / "dft_validation.pdf")
 
-fig.tight_layout()
 plt.show()

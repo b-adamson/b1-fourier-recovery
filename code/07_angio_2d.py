@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import common
 import recon
+import utils
 
 rng = np.random.default_rng(0)
 
@@ -69,9 +70,9 @@ vmax = np.abs(S).max()
 ax[0].imshow(np.abs(S), cmap="gray", vmin=0, vmax=vmax)
 ax[0].set_title("Ground truth")
 ax[1].imshow(np.abs(S0), cmap="gray", vmin=0, vmax=vmax)
-ax[1].set_title(f"Zero-filled\nNRMSE = {initial_error:.3e}")
+ax[1].set_title(f"Zero-filled\nNRMSE = ${utils.sig(initial_error)}$")
 ax[2].imshow(np.abs(S_rec), cmap="gray", vmin=0, vmax=vmax)
-ax[2].set_title(f"Reconstruction\nNRMSE = {final_error:.3e}")
+ax[2].set_title(f"Reconstruction\nNRMSE = ${utils.sig(final_error)}$")
 ax[3].imshow(error, cmap="gray", vmin=0, vmax=vmax)
 ax[3].set_title("Absolute error")
 

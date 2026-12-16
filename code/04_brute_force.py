@@ -1,6 +1,4 @@
 import numpy as np
-import matplotlib.pyplot as plt
-from pathlib import Path
 from scipy.optimize import minimize
 import time
 import common
@@ -14,7 +12,6 @@ def nrmse(s_rec, s):
 N = 128
 s = common.spike_signal()
 F = recon.dft_matrix(N)
-x = np.arange(-N // 2, N // 2)
 
 Fu_rand = F[np.sort(rng.choice(N, N // 2, replace=False))]
 A, AH = common.matrix_op(Fu_rand)
@@ -74,20 +71,3 @@ print(f"NRMSE: {nrmse(s_rec, s):.2e}")
 print(f"Iterations: {len(costs) - 1}")
 
 print(f"\nBFGS / GD runtime ratio: {t_bf / t_gd:.2f}")
-
-fig, ax = plt.subplots(figsize=(10, 5))
-
-ax.plot(x, np.abs(s_bf), label="BFGS")
-ax.plot(x, np.abs(s_rec), label="Gradient descent")
-ax.plot(x, np.abs(s), "--", label="True signal")
-ax.set_title("Optimiser comparison")
-ax.set_xlabel("x")
-ax.set_ylabel("Signal amplitude")
-ax.legend()
-
-fig.tight_layout()
-
-Path("../report/figs").mkdir(parents=True, exist_ok=True)
-fig.savefig("../report/figs/brute_force.pdf")
-
-plt.close(fig)

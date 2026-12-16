@@ -6,6 +6,7 @@ from skimage.metrics import structural_similarity
 import time
 import common
 import recon
+import utils
 
 
 def nrmse(s_rec, s):
@@ -183,7 +184,7 @@ print(f"\nTotal runtime: {time.perf_counter()-t_total:.2f}s")
 
 # ------------------------------------------------ figures from here on
 
-fig, ax = plt.subplots(2, 3, figsize=(11, 8))
+fig, ax = plt.subplots(2, 3, figsize=(11, 8), constrained_layout=True)
 
 vmax = np.abs(S).max()
 
@@ -197,14 +198,13 @@ for i, (name, img) in enumerate(images.items()):
 
         ax[i, j].imshow(rec, cmap="gray", vmin=0, vmax=vmax)
         ax[i, j].set_title(
-            f"{method}, lambda={r['lam']:.2f}\n"
-            f"NRMSE={r['nrmse']:.3f}, SSIM={r['ssim']:.3f}"
+            rf"{method}, $\lambda = {utils.sig(r['lam'])}$" "\n"
+            f"NRMSE = ${utils.sig(r['nrmse'])}$, "
+            f"SSIM = ${utils.sig(r['ssim'])}$"
         )
 
     for axis in ax[i]:
         axis.axis("off")
-
-fig.tight_layout()
 
 Path("../report/figs").mkdir(parents=True, exist_ok=True)
 fig.savefig("../report/figs/total_variation.pdf")

@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 from skimage.metrics import structural_similarity
+import utils
 
 
 def ssim(s_rec, S):
@@ -42,11 +43,9 @@ print("SSIM ranking:", names[np.argsort(-mean_ssim)])
 
 fig, ax = plt.subplots(1, 2, figsize=(12, 5))
 ax[0].bar(names, mean_nrmse, yerr=std_nrmse, capsize=4)
-ax[0].set_ylabel("Mean NRMSE")
-ax[0].set_title("NRMSE (lower is better)")
+ax[0].set_ylabel("Mean NRMSE (lower is better)")
 ax[1].bar(names, mean_ssim, yerr=std_ssim, capsize=4)
-ax[1].set_ylabel("Mean SSIM")
-ax[1].set_title("SSIM (higher is better)")
+ax[1].set_ylabel("Mean SSIM (higher is better)")
 ax[1].set_ylim(0, 1)
 
 for axis in ax:

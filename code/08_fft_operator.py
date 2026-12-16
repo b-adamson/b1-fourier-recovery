@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import common
 import recon
+import utils
 
 rng = np.random.default_rng(0)
 
@@ -102,23 +103,24 @@ print(f"Maximum reconstruction difference: "
 
 S_mat = common.unvec(s_mat, (ny, nx))
 S_fft = common.unvec(s_fft, (ny, nx))
-difference = np.abs(S_mat - S_fft)
+max_difference = np.abs(S_mat - S_fft).max()
 
 
 
 
-fig, ax = plt.subplots(1, 4, figsize=(14, 4))
+fig, ax = plt.subplots(1, 3, figsize=(10.5, 4))
 
 vmax = np.abs(S).max()
 
 ax[0].imshow(np.abs(S), cmap="gray", vmin=0, vmax=vmax)
 ax[0].set_title("Ground truth")
 ax[1].imshow(np.abs(S_mat), cmap="gray", vmin=0, vmax=vmax)
-ax[1].set_title(f"Matrix\nNRMSE = {nrmse(s_mat, s):.3e}")
+ax[1].set_title(f"Matrix\nNRMSE = ${utils.sig(nrmse(s_mat, s))}$")
 ax[2].imshow(np.abs(S_fft), cmap="gray", vmin=0, vmax=vmax)
-ax[2].set_title(f"FFT\nNRMSE = {nrmse(s_fft, s):.3e}")
-ax[3].imshow(difference, cmap="gray", vmin=0, vmax=vmax)
-ax[3].set_title("Absolute difference")
+ax[2].set_title(
+    f"FFT\nNRMSE = ${utils.sig(nrmse(s_fft, s))}$\n"
+    f"max difference from matrix = ${utils.sig(max_difference, 2)}$"
+)
 
 for axis in ax:
     axis.axis("off")

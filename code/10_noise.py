@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import common
 import recon
+import utils
 
 rng = np.random.default_rng(0)
 noise_rng = np.random.default_rng(42)
@@ -135,7 +136,6 @@ for snr in snrs:
 
 ax[0].set_xlabel(r"$\lambda$")
 ax[0].set_ylabel("NRMSE")
-ax[0].set_title("Effect of measurement noise")
 ax[0].legend()
 ax[0].grid(True)
 
@@ -151,7 +151,6 @@ ref = best_lams[0] * sigmas / sigmas[0]
 ax[1].loglog(sigmas, ref, "--", label=r"$\lambda \propto \sigma$")
 ax[1].set_xlabel(r"Noise standard deviation $\sigma$")
 ax[1].set_ylabel(r"Best $\lambda$")
-ax[1].set_title("Optimal regularisation vs noise")
 ax[1].legend()
 ax[1].grid(True)
 

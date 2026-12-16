@@ -73,3 +73,22 @@ Prompt: "Code changes only, in `12_sampling_patterns.py`: set
 `n_iter = 150_000`; print each mask's captured energy, whether k = 0 is
 sampled, and the zero-filled NRMSE; exclude non-converged runs when selecting
 lambda; save partial results after each pattern."
+
+### 2026-12-16: figure presentation fixes (all experiment scripts)
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+
+Prompt: a pasted numbered list of figure problems to fix (summarised here):
+save figures with a tight bounding box; constrained layout for multi-row image
+grids; remove titles (captions replace them); remove the artificial drop at the
+end of convergence plots; distinguish the two tolerance lines and correct the
+relaxed value to 1e-10; remove the zero-filled line from the lambda plot; move
+the DFT legend; plot C - C_min for step size; show a representative seed in the
+sampling-pattern figure; remove redundant figures and panels; label threshold
+lines; add a k-space colour bar; use one number format.
+
+Changed by Claude: plotting code in `01`-`16` and `utils.py` (tight bounding
+box, number formatting). Added reference runs used only to obtain C_min (`03`,
+`09`, `13`) and a diagnostic section in `09` for the two convergence figures.
+Removed the `brute_force` and `sampling_nrmse` figures. Solver and experiment
+settings unchanged.

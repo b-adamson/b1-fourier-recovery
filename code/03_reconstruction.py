@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 import common
 import recon
+import utils
 
 rng = np.random.default_rng(0)
 
@@ -30,6 +31,12 @@ s_rec, costs = recon.gradient_descent(
     A, AH, y, lam, x0, step, n_iter, a, tol=1e-12
 )
 
+# longer run without a stopping tolerance, used only as the C_min reference
+_, ref_costs = recon.gradient_descent(
+    A, AH, y, lam, x0, step, 5000, a
+)
+c_min = ref_costs.min()
+
 print(f"Initial NRMSE: {nrmse(x0, s):.2e}")
 print(f"Reconstructed NRMSE: {nrmse(s_rec, s):.2e}")
 print("Original spike at x = 23:", s[x == 23])
@@ -41,13 +48,11 @@ fig, ax = plt.subplots(2, 1, figsize=(10, 7))
 ax[0].plot(x, np.abs(x0), label="Initial guess")
 ax[0].plot(x, np.abs(s_rec), label="Optimised reconstruction")
 ax[0].plot(x, np.abs(s), "--", label="True signal")
-ax[0].set_title("Sparse signal reconstruction")
 ax[0].set_xlabel("x")
 ax[0].set_ylabel("Signal amplitude")
 ax[0].legend()
 
-ax[1].semilogy(np.arange(len(costs)), costs - costs.min() + 1e-16)
-ax[1].set_title("Gradient descent convergence")
+ax[1].semilogy(np.arange(len(costs)), costs - c_min)
 ax[1].set_xlabel("Iteration")
 ax[1].set_ylabel(r"$C - C_{\min}$")
 ax[1].grid(True)

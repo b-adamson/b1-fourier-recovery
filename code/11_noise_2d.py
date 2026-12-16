@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import common
 import recon
+import utils
 
 rng = np.random.default_rng(0)
 noise_rng = np.random.default_rng(42)
@@ -162,7 +163,6 @@ ax.semilogx(
 
 ax.set_xlabel(r"$\lambda$")
 ax.set_ylabel("NRMSE")
-ax.set_title("Effect of noise on 2D reconstruction")
 ax.legend()
 ax.grid(True)
 
@@ -171,7 +171,7 @@ fig.savefig("../report/figs/noise_2d_lambda.pdf")
 plt.close(fig)
 
 # figure 2: image comparison
-fig, ax = plt.subplots(2, 3, figsize=(11, 8))
+fig, ax = plt.subplots(2, 3, figsize=(11, 8), constrained_layout=True)
 
 vmax = np.abs(S).max()
 
@@ -189,15 +189,15 @@ for i, snr in enumerate(snrs):
     )
     ax[i, 0].set_title(
         f"{snr} dB: Zero-filled\n"
-        f"NRMSE = {r['initial_error']:.3e}"
+        f"NRMSE = ${utils.sig(r['initial_error'])}$"
     )
 
     ax[i, 1].imshow(
         np.abs(S_rec), cmap="gray", vmin=0, vmax=vmax
     )
     ax[i, 1].set_title(
-        f"Reconstruction (lambda = {r['best_lam']:.2f})\n"
-        f"NRMSE = {r['best_error']:.3e}"
+        rf"Reconstruction, $\lambda = {utils.sig(r['best_lam'])}$" "\n"
+        f"NRMSE = ${utils.sig(r['best_error'])}$"
     )
 
     ax[i, 2].imshow(
@@ -208,7 +208,6 @@ for i, snr in enumerate(snrs):
     for axis in ax[i]:
         axis.axis("off")
 
-fig.tight_layout()
 fig.savefig("../report/figs/noise_2d_images.pdf")
 plt.close(fig)
 

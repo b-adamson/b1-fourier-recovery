@@ -5,6 +5,7 @@ from skimage.metrics import structural_similarity
 import time
 import common
 import recon
+import utils
 
 
 def nrmse(s_rec, s):
@@ -166,8 +167,8 @@ for p, name in enumerate(names):
                    capsize=4, label=name)
 ax[0].set_ylabel("Mean NRMSE")
 ax[1].set_ylabel("Mean SSIM")
-ax[0].axhline(0.1, color="gray", linestyle="--")
-ax[1].axhline(0.9, color="gray", linestyle="--")
+ax[0].axhline(0.1, color="gray", linestyle="--", label="NRMSE = 0.1")
+ax[1].axhline(0.9, color="gray", linestyle="--", label="SSIM = 0.9")
 
 for axis in ax:
     axis.set_xlabel("Undersampling factor R")
@@ -190,8 +191,8 @@ for j, R in enumerate(R_values):
     ax[j+1].imshow(np.abs(img), cmap="gray", vmin=0, vmax=vmax)
     ax[j+1].set_title(
         f"R = {R}\n"
-        f"NRMSE = {best_errors[0,j,0]:.3f}\n"
-        f"SSIM = {best_scores[0,j,0]:.3f}"
+        f"NRMSE = ${utils.sig(best_errors[0,j,0])}$\n"
+        f"SSIM = ${utils.sig(best_scores[0,j,0])}$"
     )
 
 for axis in ax:

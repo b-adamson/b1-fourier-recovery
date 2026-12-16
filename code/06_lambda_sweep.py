@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import common
 import recon
+import utils
 
 
 def nrmse(s_rec, s):
@@ -84,7 +85,6 @@ ax[0].set_xscale("log")
 ax[0].set_yscale("log")
 ax[0].set_xlabel(r"$\lambda$")
 ax[0].set_ylabel("NRMSE")
-ax[0].set_title("Effect of regularisation parameter")
 ax[0].legend()
 ax[0].grid(True)
 

@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 import common
 import recon
+import utils
 
 rng = np.random.default_rng(0)
 
@@ -33,6 +34,13 @@ fig, ax = plt.subplots(figsize=(9, 6))
 
 print(f"{'c':>6} {'Step size':>12} {'Final cost':>14} {'NRMSE':>12}")
 
+# long run, used only as the C_min reference
+_, ref_costs = recon.gradient_descent(
+    A, AH, y, lam, x0, 1 / L, 10 * n_iter, a
+)
+
+runs = {}
+
 # step size sweep
 for c in c_values:
     step = c / L
@@ -44,11 +52,15 @@ for c in c_values:
     print(f"{c:>6.1f} {step:>12.3e} "
           f"{costs[-1]:>14.6f} {nrmse(s_rec, s):>12.3e}")
 
-    ax.semilogy(costs, label=f"c = {c}")
+    runs[c] = costs
+
+c_min = min(ref_costs.min(), *(costs.min() for costs in runs.values()))
+
+for c, costs in runs.items():
+    ax.semilogy(costs - c_min, label=rf"$c = {c}$")
 
 ax.set_xlabel("Iteration")
-ax.set_ylabel("Cost")
-ax.set_title("Effect of step size on convergence")
+ax.set_ylabel(r"$C - C_{\min}$")
 ax.legend()
 ax.grid(True)
 
