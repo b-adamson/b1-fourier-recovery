@@ -59,14 +59,17 @@ any computation: give all four image panels the same colour scale, using
 Changed by Claude: added `vmin=0, vmax=vmax` to the error panel's `imshow`
 (the other three panels already used it). No computation changed.
 
-### 2026-12-15: full-resolution lambda sweep adjustments
+### 2026-12-15: full-resolution lambda sweep (`09_angio_full.py`)
 
-Asked Claude to draft and implement these code changes to `09_angio_full.py`:
-(1) the sweep now uses `lams = np.logspace(-1, 2, 8)` with `n_iter = 50_000`;
-(2) the script now times the solver correctly (the timer was previously read
-before the solve);
-(3) the script now flags runs that hit the iteration limit, selects the best
-lambda from converged runs only, and plots non-converged runs as hollow markers;
-(4) the script now computes lambda_max = max|Fu^H y| and prints
-lambda/lambda_max in the results table.
-Solver and other files unchanged.
+Prompt: "Code changes only, in
+`09_angio_full.py`: set the sweep to `np.logspace(-1, 2, 8)` and
+`n_iter = 50_000`; measure the solver time after it returns; select the best
+lambda from converged runs only, with hollow markers for non-converged runs;
+print lambda/lambda_max."
+
+### 2026-12-16: sampling-pattern script (`12_sampling_patterns.py`)
+
+Prompt: "Code changes only, in `12_sampling_patterns.py`: set
+`n_iter = 150_000`; print each mask's captured energy, whether k = 0 is
+sampled, and the zero-filled NRMSE; exclude non-converged runs when selecting
+lambda; save partial results after each pattern."
