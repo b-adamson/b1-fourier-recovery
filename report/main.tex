@@ -17,10 +17,24 @@
 \usepackage{titlesec}
 \usepackage{setspace}
 \doublespacing  % dept rule: double-line spacing
+% tighter display maths (equations only; body text stays double-spaced)
+\usepackage{etoolbox}
+\appto\normalsize{\setlength\abovedisplayskip{2pt plus 1pt}\setlength\belowdisplayskip{2pt plus 1pt}\setlength\abovedisplayshortskip{0pt plus 1pt}\setlength\belowdisplayshortskip{2pt plus 1pt}}
+\makeatletter
+\patchcmd{\env@cases}{\def\arraystretch{1.2}}{\def\arraystretch{0.9}}{}{\PackageWarning{main}{cases patch failed}}
+\makeatother
 \titleformat{\section}{\normalsize\bfseries}{\thesection}{0.5em}{}
 \titlespacing*{\section}{0pt}{6pt}{2pt}
 \setlength{\parskip}{3pt}
 \setlength{\parindent}{0pt}
+% compact float spacing (layout only)
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\captionsetup{skip=3pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
 \graphicspath{{figs/}}
 
 % placeholder box until a figure exists
@@ -53,30 +67,22 @@ Candidate number: 1097344
 \end{center}
 
 \section{Introduction}
-Magnetic resonance imaging (MRI) does not directly measure image intensities but instead uses spatial frequency information in the Fourier domain (``k-space''). Fewer measurements reduce scan times and improve patient experience. However, zero-filled inverse FFT reconstruction from undersampled k-space produces aliasing due to missing frequency content.
-
-Compressed sensing uses prior information about the structure of the image to address this. If an image is sparse (mostly zero), its reconstruction can be formulated as an optimisation problem. L1 regularisation promotes sparser solutions, allowing the missing information to be estimated without additional measurements.
-
-In this project, I investigated sparsity-based Fourier reconstruction, using a 1D signal and a realistic 2D angiogram. I also explored optimisation parameters, noise, sampling patterns and undersampling factor, alongside extensions involving structural similarity, a matrix-free FFT and total variation.
+Magnetic resonance imaging (MRI) does not directly measure image intensities but instead uses spatial frequency information (``k-space''). Fewer measurements reduce scan times and improve patient experience. However, zero-filled inverse FFT reconstruction from undersampled k-space produces aliasing due to missing frequency content. Compressed sensing uses prior information about the structure of the image to address this. L1 regularisation promotes sparser solutions, allowing the missing information to be estimated without additional measurements. I used a 1D signal and a 2D angiogram, and also explored optimisation parameters, noise, sampling patterns and undersampling factor, alongside extensions involving structural similarity, a matrix-free FFT and total variation.
 
 
 \section{Method}
-I implemented the discrete Fourier transform (DFT) as a matrix $F$ with elements $F_{mn}=e^{-2\pi i k_m x_n}$ defined using centred spatial coordinates and frequencies. The DFT agreed with the FFT to rounding error (Table 1).
-
-The 2D DFT was implemented with the Kronecker product formula $F_2 = F_y \otimes F_x$, ordered for row-major flattening, where $x$ varies fastest. Undersampling was done by retaining a random 50\% of rows in $F$ using a constant random seed. I minimised:
+I implemented the discrete Fourier transform (DFT) as a matrix $F$ with elements $F_{mn}=e^{-2\pi i k_m x_n}$ defined using centred spatial coordinates and frequencies. The DFT agreed with the FFT to rounding error (Table 1). The 2D DFT was implemented with the Kronecker product formula $F_2 = F_y \otimes F_x$, ordered for row-major flattening, where $x$ varies fastest. Undersampling was done by retaining a random 50\% of rows in $F$ using a constant random seed. I minimised:
 \begin{equation}
 C(\mathbf{s}) = \frac{1}{2}\left\| F_u \mathbf{s} - \mathbf{s}_f \right\|_2^2 + \lambda \left\| \mathbf{s} \right\|_1
 \label{eq:cost}
 \end{equation}
-$\lambda$ controls the balance between agreement with the measurements and sparsity.
-
-Huber smoothing was used to deal with the gradient of the absolute value being undefined at 0. The parameter $a$ controls the size of the quadratic region.
+$\lambda$ controls the balance between agreement with the measurements and sparsity. Huber smoothing was used to deal with the gradient of the absolute value being undefined at 0.
 \begin{equation}
 \|\mathbf{s}\|_1 \approx \sum_j H(s_j), \qquad
 H(s_j) =
 \begin{cases}
-\dfrac{|s_j|^2}{2a}, & |s_j| < a \\[6pt]
-|s_j| - \dfrac{a}{2}, & |s_j| \ge a
+\frac{|s_j|^2}{2a}, & |s_j| < a \\[3pt]
+|s_j| - \frac{a}{2}, & |s_j| \ge a
 \end{cases}
 \label{eq:huber}
 \end{equation}
@@ -86,47 +92,35 @@ The gradient of the smoothed cost function was:
 \nabla C_a(\mathbf{s}) = F_u^H\left(F_u \mathbf{s} - \mathbf{s}_f\right) + \lambda \nabla H(\mathbf{s}), \qquad
 [\nabla H(\mathbf{s})]_j =
 \begin{cases}
-\dfrac{s_j}{a}, & |s_j| < a \\[6pt]
-\dfrac{s_j}{|s_j|}, & |s_j| \ge a
+\frac{s_j}{a}, & |s_j| < a \\[3pt]
+\frac{s_j}{|s_j|}, & |s_j| \ge a
 \end{cases}
 \label{eq:grad}
 \end{equation}
 
-Gradient descent was set up with the zero-filled reconstruction $\mathbf{s}^{(0)} = F_u^H\mathbf{s}_f/N$ as the initial estimate. The step size was set to $t = 1/L$, where $L = N + \lambda/a$, satisfying the convergence condition $0 < t < 2/L$. Early stopping used the relative change in the recorded L1 cost ($|C_j-C_{j-1}|/|C_{j-1}| < \mathrm{tol}$) and a maximum iteration count (later experiments: $10^{-10}$ and 100,000 iterations).
-
-I used a matrix-free FFT. The forward operator selects the sampled coefficients, while the adjoint fills missing coefficients with 0, applies the inverse FFT and scales by $n$.
-
-I used unit and adjoint tests to validate the implementation (Table 1).
-
-The accuracy of the reconstruction is measured with NRMSE ($\|\mathbf{s}_{\mathrm{rec}}-\mathbf{s}\|_2/\|\mathbf{s}\|_2$), while SSIM assesses the contrast, luminance, and overall structure of the reconstructed magnitude images.
+The step size was set to $t = 1/L$, where $L = N + \lambda/a$, satisfying the convergence condition $0 < t < 2/L$. Early stopping used the relative change in the recorded L1 cost ($|C_j-C_{j-1}|/|C_{j-1}| < \mathrm{tol}$) and a maximum iteration count (later experiments: $10^{-10}$ and 100,000 iterations).
 
 
 \section{1D results}
 \begin{figure}[t]
 \centering
 \begin{subfigure}[t]{0.49\linewidth}\centering
-\includegraphics[width=\linewidth]{undersampling.pdf}
+\includegraphics[height=38mm]{undersampling.pdf}
 \caption{}\label{fig:1d-undersampling}
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.49\linewidth}\centering
-\includegraphics[width=\linewidth]{reconstruction.pdf}
+\includegraphics[height=38mm]{reconstruction.pdf}
 \caption{}\label{fig:1d-recon}
 \end{subfigure}
-\caption{(a) Comparing regular and random 50\% undersampling with pseudo-inverse reconstruction (note the coherent artefacts caused by aliasing in regular sampling versus incoherent in random sampling). (b) Sparse reconstruction of the randomly undersampled signal. The original spikes are recovered and the objective function converges.}
+\caption{(a) Comparing regular and random 50\% undersampling with pseudo-inverse reconstruction. (b) Sparse reconstruction of the randomly undersampled signal. The original spikes are recovered and the objective function converges.}
 \label{fig:1d}
 \end{figure}
 
-Regular undersampling generated exact copies of the initial spikes, each 64 samples apart, so the true spike positions cannot be uniquely recovered. Random undersampling instead generated noise-like artefacts. Their incoherence allows sparsity-based reconstruction to distinguish the signal from the background.
-
-The sparsity approach reduced NRMSE from 0.713 to $4.78\times10^{-3}$, and the small spike was recovered with a reduced height of 0.476 (due to shrinkage bias from L1 regularisation). The almost linear decrease in $C - C_{\min}$ on the log axis suggests approximately geometric convergence.
-
-Gradient descent was $\sim$266 times faster than BFGS (Table~\ref{tab:results}). Precision loss prevented BFGS from reaching its convergence criterion. However, BFGS had a lower exact cost since it optimised against the exact L1 objective instead of the Huber-smoothed version.
-
-I chose $a = 10^{-3}$ as the Huber parameter since it gave an NRMSE within 7\% of BFGS but with 88\% fewer iterations than $10^{-4}$. Step-size multipliers $c \le 1.9$ reached the same minimum, but $c > 2$ resulted in higher costs, consistent with the condition $t < 2/L$. For converged runs, NRMSE increased with $\lambda$ due to shrinkage bias in the exactly sparse, noiseless case. However, iterations scaled approximately as $1/\lambda$. A non-zero $\lambda$ is needed to favour sparse solutions.
+Regular undersampling generated exact copies of the initial spikes, each 64 samples apart, so the true spike positions cannot be uniquely recovered. Random undersampling instead generated noise-like artefacts. Their incoherence allows sparsity-based reconstruction to distinguish the signal from the background. The sparsity approach reduced NRMSE from 0.713 to $4.78\times10^{-3}$, and the small spike was recovered with a reduced height of 0.476 (due to shrinkage bias from L1 regularisation). Gradient descent was $\sim$266 times faster than BFGS (Table~\ref{tab:results}). Precision loss prevented BFGS from reaching its convergence criterion. However, BFGS had a lower exact cost since it optimised against the exact L1 objective instead of the Huber-smoothed version. I chose $a = 10^{-3}$ as the Huber parameter since it gave an NRMSE within 7\% of BFGS but with 88\% fewer iterations than $10^{-4}$. For converged runs, NRMSE increased with $\lambda$ due to shrinkage bias in the exactly sparse, noiseless case. A non-zero $\lambda$ is needed to favour sparse solutions.
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
 \begin{tabular}{ll}
 \toprule
 \multicolumn{2}{l}{\textit{Validation}} \\
@@ -148,7 +142,7 @@ Huber $a = 10^{-2},\,10^{-3},\,10^{-4}$ & 550, 2324, 19948 iterations; NRMSE 4.7
 Step multiplier $c \le 1.9,\ 2.1,\ 3$ & final cost 18.484, 18.599, 18.677 \\
 \bottomrule
 \end{tabular}
-\caption{Overall summary of parameter tuning, computational efficiency and numerical validation. The validation results show that the DFT and FFT implementations agree, that the gradient agrees with its finite-difference estimate and that the operators satisfy their respective adjoint tests. BFGS, gradient descent, explicit DFT and matrix-free FFT efficiencies are all compared here. The effect of the Huber parameter and step size multiplier on reconstruction accuracy and convergence are also shown.}
+\caption{Overall summary of parameter tuning, computational efficiency and numerical validation.}
 \label{tab:results}
 \end{table}
 
@@ -158,11 +152,11 @@ Step multiplier $c \le 1.9,\ 2.1,\ 3$ & final cost 18.484, 18.599, 18.677 \\
 \begin{figure}[t]
 \centering
 \begin{subfigure}[t]{0.49\linewidth}\centering
-\includegraphics[width=\linewidth, trim={0 0 425pt 0}, clip]{noise.pdf}
+\includegraphics[height=38mm, trim={0 0 425pt 0}, clip]{noise.pdf}
 \caption{}\label{fig:lambda-1d}
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.49\linewidth}\centering
-\includegraphics[width=\linewidth]{angio_full_lambda.pdf}
+\includegraphics[height=38mm]{angio_full_lambda.pdf}
 \caption{}\label{fig:lambda-2d}
 \end{subfigure}
 \caption{(a) Compares effect of $\lambda$ on 1D NRMSE for different SNRs, including the case without any noise. (b) NRMSE of the full resolution angiogram reconstruction against $\lambda$. All runs in the refined sweep in (b) satisfied the stopping criterion.}
@@ -171,55 +165,35 @@ Step multiplier $c \le 1.9,\ 2.1,\ 3$ & final cost 18.484, 18.599, 18.677 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{angio_full.pdf}
+\includegraphics[width=0.85\linewidth]{angio_full.pdf}
 \caption{Comparison of ground-truth angiogram, zero-filled reconstruction, sparsity based reconstruction and the corresponding reconstruction error.}
 \label{fig:angio}
 \end{figure}
-The DFT matrix had a 1\,GB memory requirement at full resolution, so I used a downsampled $44\times44$ version. The matrix-free FFT reduced reconstruction time 8.4 times (Table~\ref{tab:results}). Both implementations agreed to rounding error (Table~\ref{tab:results}). This speed-up is expected to increase with image size due to the different computational complexities ($O(n^2)$ versus $O(n\log n)$), where $n$ is the number of pixels.
-
-I reconstructed the full $90\times90$ resolution angiogram with the FFT operator. By using $\lambda \approx 17.5$, the NRMSE went down from 0.582 for the zero-filled reconstruction to 0.040. The $\lambda$ sweep produced a U-shaped plot (Figure~\ref{fig:lambda}(b)).
-
-Unlike the 1D signal, the angiogram is not exactly sparse because the background has tissue and vessels with faint but non-zero intensities. Increasing $\lambda$ initially reduces aliasing but then removes genuine content, due to the shrinkage induced by L1 regularisation.
-
-The reconstruction preserves the prominent vessels, but some faint background information is lost, as shown in the error image (Figure~\ref{fig:angio}).
+The DFT matrix had a 1\,GB memory requirement at full resolution, so I used a downsampled $44\times44$ version. The matrix-free FFT reduced reconstruction time 8.4 times (Table~\ref{tab:results}). Both implementations agreed to rounding error (Table~\ref{tab:results}). I reconstructed the full $90\times90$ resolution angiogram with the FFT operator. By using $\lambda \approx 17.5$, the NRMSE went down from 0.582 for the zero-filled reconstruction to 0.040. The $\lambda$ sweep produced a U-shaped plot (Figure~\ref{fig:lambda}(b)). Unlike the 1D signal, the angiogram is not exactly sparse because the background has tissue and vessels with faint but non-zero intensities. Increasing $\lambda$ initially reduces aliasing but then removes genuine content, due to the shrinkage induced by L1 regularisation. The reconstruction preserves the prominent vessels, but some faint background information is lost, as shown in the error image (Figure~\ref{fig:angio}).
 
 
 
 \section{Measurement noise}
-I added complex Gaussian noise ($\sigma = \mathrm{RMS}(\mathbf{s}_f)/10^{\mathrm{SNR}/20}$) to the measurements at SNRs from 40 to 10\,dB. The best 1D NRMSE (Figure~\ref{fig:lambda}(a)) increased from $3.43\times10^{-3}$ to 0.109, still $\sim$6.7 times lower than the zero-filled method at 10\,dB. In 2D, NRMSE went from 0.073 to 0.151 as SNR decreased from 30 to 20\,dB.
-
-The optimum $\lambda$ increased with noise: in 1D, a $32\times$ increase in $\sigma$ resulted in a $65\times$ increase in the optimal $\lambda$ (0.66 to 43). In 2D, the optimum $\lambda$ went up from approximately 20 to 80 as SNR decreased from 30 to 20\,dB. An optimum appeared since smaller $\lambda$ values ``overfit'' to the noise, whereas larger values produce too much shrinkage bias as before. At small $\lambda$, NRMSE increased by approximately 3.2 times per 10\,dB decrease in SNR, matching the $10^{0.5}$ increase in $\sigma$ and suggesting that the optimiser was fitting the noise.
+I added complex Gaussian noise ($\sigma = \mathrm{RMS}(\mathbf{s}_f)/10^{\mathrm{SNR}/20}$) to the measurements at SNRs from 40 to 10\,dB. The best 1D NRMSE (Figure~\ref{fig:lambda}(a)) increased from $3.43\times10^{-3}$ to 0.109, still $\sim$6.7 times lower than the zero-filled method at 10\,dB. The optimum $\lambda$ increased with noise: in 1D, a $32\times$ increase in $\sigma$ resulted in a $65\times$ increase in the optimal $\lambda$ (0.66 to 43). In 2D, NRMSE went from 0.073 to 0.151 and the optimum $\lambda$ went up from approximately 20 to 80 as SNR decreased from 30 to 20\,dB. An optimum appeared since smaller $\lambda$ values ``overfit'' to the noise, whereas larger values produce too much shrinkage bias as before. At small $\lambda$, NRMSE increased by approximately 3.2 times per 10\,dB decrease in SNR, matching the $10^{0.5}$ increase in $\sigma$ and suggesting that the optimiser was fitting the noise.
 
 
 \section{Sampling patterns}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{sampling_patterns.pdf}\\[2pt]
-\includegraphics[width=0.8\linewidth]{ssim.pdf}
-\caption{Comparison of four uniform random, central square, variable density and variable density lines sampling patterns at 33\% sampling. Top shows sampling masks, the reconstructions and total energy captured in k-space as a percent for seed 2 of each pattern. Bottom shows mean NRMSE and SSIM averaged across the three random seeds on each pattern.}
+\includegraphics[width=0.72\linewidth]{sampling_patterns.pdf}
+\caption{Comparison of four uniform random, central square, variable density and variable density lines sampling patterns at 33\% sampling. Shows sampling masks, the reconstructions and total energy captured in k-space as a percent for seed 2 of each pattern.}
 \label{fig:sampling}
 \end{figure}
-By investigating the energy distribution in k-space I found that the centre $20\times20$ square (only 4.9\% of the space) contained 69.8\% of the total energy. Central frequencies describe contrast, while outer frequencies describe fine details.
-
-I compared four patterns at 33\% sampling, using three seeds each and tweaking $\lambda$ per pattern. From lowest to highest NRMSE I found central square sampling had $0.098 \pm 0.002$, variable density had $0.163 \pm 0.059$, variable density lines had $0.282 \pm 0.141$ and uniform random had $0.319 \pm 0.116$ (mean $\pm$ standard deviation across seeds). SSIM produced the same ranking.
-
-The worst seed of each random pattern missed $k=0$, and uniform seed 1 captured only 24\% of the total energy (NRMSE 0.48). Guaranteeing central measurements therefore reduces both error and variance. Notably, line sampling did worse than variable density point sampling even when the centre was sampled (NRMSE of approximately 0.18 compared to 0.12), suggesting the aliasing was more coherent due to the structured sampling of whole lines, similar to the regular undersampling in Section 3. However, Cartesian MRI acquires k-space line by line, limiting the practicality of random point sampling.
+The centre $20\times20$ square (only 4.9\% of the space) contained 69.8\% of the total energy. I compared four patterns at 33\% sampling (Figure~\ref{fig:sampling}), using three seeds each and tweaking $\lambda$ per pattern. NRMSE was lowest for central square sampling ($0.098 \pm 0.002$) and highest for uniform random sampling ($0.319 \pm 0.116$). SSIM produced the same ranking. The worst seed of each random pattern missed $k=0$, and uniform seed 1 captured only 24\% of the total energy (NRMSE 0.48). Guaranteeing central measurements therefore reduces both error and variance. Line sampling did worse than variable density point sampling even when the centre was sampled (NRMSE of approximately 0.18 compared to 0.12), suggesting the aliasing was more coherent due to the structured sampling of whole lines, similar to the regular undersampling in Section 3. However, Cartesian MRI acquires k-space line by line, limiting the practicality of random point sampling.
 
 
 \section{Extensions}
 
-For every tested undersampling factor $R$, central square sampling outperformed uniform random sampling. Using SSIM $\geq 0.9$ as a threshold for reconstruction quality, where the vessels still appear continuous, central square stayed acceptable up to $R=3$ (SSIM 0.935), while uniform random never met the threshold.
+For every tested undersampling factor $R$, central square sampling outperformed uniform random sampling. Using SSIM $\geq 0.9$ as a threshold for reconstruction quality, where the vessels still appear continuous, central square stayed acceptable up to $R=3$ (SSIM 0.935), while uniform random never met the threshold. L1 performed better than total variation (TV) on the angiogram (NRMSE 0.097 versus 0.183) since the thin vessels are more accurately represented by pixel sparsity than piecewise-constant regions. However, on the blurry angiogram, TV performed better since the differences between neighbouring pixels are sparser (NRMSE 0.037 versus 0.043).
 
-L1 performed better than total variation (TV) on the angiogram (NRMSE 0.097 versus 0.183) since the thin vessels are more accurately represented by pixel sparsity than piecewise-constant regions. However, on the blurry angiogram, TV performed better since the differences between neighbouring pixels are sparser (NRMSE 0.037 versus 0.043, SSIM 0.991 versus 0.972).
-
-The matrix-free FFT and SSIM extensions were covered in Sections 4 and 6 respectively.
-
-\section{Discussion}
-One difficulty was choosing the stopping tolerance, as the reconstruction at $\lambda=13.9$ was still improving when it reached the iteration cap with a tolerance of $10^{-12}$, showing a trade-off between runtime and reconstruction accuracy. The main limitation was choosing $\lambda$ by comparing against the ground truth which would of course not be available with real MRI data. $\lambda$ could instead be estimated by matching the measurement residual to the expected noise level. Further work could investigate faster optimisation methods such as FISTA to make reconstruction at small $\lambda$ more practical.
-
-\section{Conclusion}
-Ultimately, the full resolution angiogram was reconstructed with NRMSE of 0.040 from just 50\% of the Fourier measurements. The results show that sparsity based reconstruction can recover missing information effectively, given that the sampling pattern and regularisation strength are properly chosen.
+\section{Discussion and conclusion}
+The main limitation was choosing $\lambda$ by comparing against the ground truth which would not be available with real MRI data. $\lambda$ could instead be estimated by matching the measurement residual to the expected noise level. Further work could investigate faster optimisation methods such as FISTA to make reconstruction at small $\lambda$ more practical. The results show that sparsity based reconstruction can recover missing information effectively, given that the sampling pattern and regularisation strength are properly chosen.
 
 \clearpage
 \section*{Appendix: prompts used for code generation}
