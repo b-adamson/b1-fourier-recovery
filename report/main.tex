@@ -54,9 +54,9 @@ In this project, I investigated sparsity-based Fourier reconstruction, initially
 
 
 \section{Method}
-I implemented the discrete Fourier transform (DFT) as a matrix $F$ with elements $F_{mn}=e^{-2\pi i k_m x_n}$ defined using centred spatial coordinates and frequencies. Comparing against the FFT gives a maximum error of $6.3\times10^{-14}$, while inverse reconstruction gives an error of $9.4\times10^{-15}$. These errors are consistent with floating-point rounding across the whole sum, given that double-precision rounding is of the order of $10^{-16}$, with 128 terms and values of order 10 giving a rough rounding error scale of $10^{-13}$.
+I implemented the discrete Fourier transform (DFT) as a matrix $F$ with elements $F_{mn}=e^{-2\pi i k_m x_n}$ defined using centred spatial coordinates and frequencies. Comparing against the FFT gives a maximum error of $6.3\times10^{-14}$, while inverse reconstruction gives an error of $9.4\times10^{-15}$. These errors are consistent with an accumulated floating-point rounding error of order $10^{-13}$ (128 terms, values of order 10).
 
-The 2D DFT was implemented in Python with the Kronecker product formula $F_2 = F_y \otimes F_x$, ordered for row-major flattening, where $x$ varies fastest. Undersampling was done by retaining a random 50\% of rows in $F$ using a constant random seed. Then I minimised the cost function:
+The 2D DFT was implemented with the Kronecker product formula $F_2 = F_y \otimes F_x$, ordered for row-major flattening, where $x$ varies fastest. Undersampling was done by retaining a random 50\% of rows in $F$ using a constant random seed. Then I minimised the cost function:
 \begin{equation}
 C(\mathbf{s}) = \frac{1}{2}\left\| F_u \mathbf{s} - \mathbf{s}_f \right\|_2^2 + \lambda \left\| \mathbf{s} \right\|_1
 \label{eq:cost}
@@ -87,9 +87,9 @@ So, overall, the gradient of the smoothed cost function was:
 
 Gradient descent was set up with the zero-filled reconstruction $\mathbf{s}^{(0)} = F_u^H\mathbf{s}_f/N$ as the initial estimate. The step size was set to $t = 1/L$, where $L = N + \lambda/a$, satisfying the convergence condition $0 < t < 2/L$. Early stopping was also added by looking at the relative change in the recorded L1 cost ($|C_j-C_{j-1}|/|C_{j-1}| < \mathrm{tol}$) and using a maximum iteration count. For the later experiments, a tolerance of $10^{-10}$ and a maximum of 100,000 iterations were used.
 
-To lower time and memory complexity, I used a matrix-free FFT. This reduced the computational complexity of the Fourier operations from $O(n^2)$ to $O(n \log n)$, where $n$ is the number of pixels, avoiding approximately 1\,GB of matrix storage at full resolution. The forward operator selects the sampled coefficients, while the adjoint fills missing coefficients with 0, applies the inverse FFT and scales by $n$. Multiplying by $n$ accounts for the normalisation of the inverse FFT.
+To lower time and memory complexity, I used a matrix-free FFT. This reduced the computational complexity of the Fourier operations from $O(n^2)$ to $O(n \log n)$, where $n$ is the number of pixels. The forward operator selects the sampled coefficients, while the adjoint fills missing coefficients with 0, applies the inverse FFT and scales by $n$.
 
-I used unit tests to validate much of this, specifically FFT agreement, Fourier matrix orthogonality, finite-difference gradient checks, and non-increasing cost under the tested conditions. Separate adjoint tests also validated the total variation and FFT operators.
+I used unit and adjoint tests to validate the implementation (FFT agreement, Fourier matrix orthogonality, finite-difference gradient checks, non-increasing cost, and TV/FFT adjoint consistency).
 
 Finally, the accuracy of the reconstruction is measured with NRMSE ($\|\mathbf{s}_{\mathrm{rec}}-\mathbf{s}\|_2/\|\mathbf{s}\|_2$), while SSIM assesses the contrast, luminance, and overall structure of the reconstructed magnitude images.
 
@@ -101,10 +101,20 @@ The sparsity approach reduced NRMSE from 0.713 to $4.78\times10^{-3}$, convergin
 
 Gradient descent was $\sim$266 times faster than BFGS (0.77\,s vs 204\,s). BFGS used 172,202 cost evaluations, and precision loss prevented it from reaching its convergence criterion. However, BFGS had a lower exact cost (18.469 vs 18.622 for GD at $a = 10^{-2}$) since it optimised against the exact L1 objective instead of the Huber-smoothed version.
 
-I chose $a = 10^{-3}$ as the Huber parameter since it gave an NRMSE within 7\% of BFGS but with 88\% fewer iterations than $10^{-4}$. The compromise is between how accurately L1 is approximated and how many iterations are needed. The use of step-size multipliers up to $c = 1.9$ reached that same minimum (18.48), but higher $c$ ($c > 2$) resulted in slightly higher final costs (18.60 and 18.68). For runs satisfying the stopping criterion, NRMSE monotonically increased with $\lambda$ because the original signal was exactly sparse and the data had no noise. Increasing $\lambda$ therefore only increased the shrinkage bias. However, smaller $\lambda$ required more iterations (approximately proportional to $1/\lambda$). Reducing $\lambda$ by a factor of 5.1 increased the number of iterations by a factor of 4.9, suggesting an approximately inverse relationship. A non-zero $\lambda$ is needed to favour sparse solutions, since multiple signals can satisfy the same measurements. The effect of approximate sparsity and measurement noise on the optimal $\lambda$ is further discussed in Sections 4 and 5.
+I chose $a = 10^{-3}$ as the Huber parameter since it gave an NRMSE within 7\% of BFGS but with 88\% fewer iterations than $10^{-4}$. The use of step-size multipliers up to $c = 1.9$ reached that same minimum (18.48), but higher $c$ ($c > 2$) resulted in slightly higher final costs (18.60 and 18.68). For runs satisfying the stopping criterion, NRMSE monotonically increased with $\lambda$ because the original signal was exactly sparse and the data had no noise. Increasing $\lambda$ therefore only increased the shrinkage bias. However, smaller $\lambda$ required more iterations. Reducing $\lambda$ by a factor of 5.1 increased the number of iterations by a factor of 4.9, suggesting an approximately inverse relationship. A non-zero $\lambda$ is needed to favour sparse solutions, since multiple signals can satisfy the same measurements. The effect of approximate sparsity and measurement noise on the optimal $\lambda$ is further discussed in Sections 4 and 5.
 
 
 \section{2D reconstruction of the angiogram}
+I extended this procedure to the 2D angiogram. The DFT matrix had a 1\,GB memory requirement at full resolution, so I used a downsampled $44\times44$ version. The matrix-free FFT reduced reconstruction time 8.4 times (Table 1). The maximum difference between the two reconstructions was $1.5\times10^{-15}$, with a maximum difference of approximately $5\times10^{-13}$ between the two Fourier operators. This speed-up is expected to increase with image size due to the difference in computational time complexity ($O(n^2)$ versus $O(n\log n)$).
+
+I subsequently reconstructed the full $90\times90$ resolution angiogram with the FFT operator. By using $\lambda \approx 17.5$, the NRMSE went down from 0.582 for the zero-filled reconstruction to 0.040. This time, the $\lambda$ sweep produced a U-shaped plot with NRMSE values of 0.060 at $\lambda = 3.16$ and 0.073 at $\lambda = 63.1$, either side of the minimum of 0.040.
+
+This result is explained by the fact that, unlike the 1D signal, the angiogram is not exactly sparse because the background has faint tissue and vessels with faint but non-zero intensities. Increasing $\lambda$ initially reduces aliasing but then starts to remove genuine content we care about, due to the shrinkage induced by L1 regularisation.
+
+Ultimately, the reconstructed image preserves the overall structure and intensity of the most prominent vessels and removes most of the aliasing. However, some faint background information is lost, as shown by the faint, spread-out errors in the error image.
+
+
+% TODO: Table 1 must include 44x44 explicit matrix memory (60 MB) and timings (39.5 s vs 4.7 s); the full-res lambda-sweep caption must say all runs satisfied the stopping criterion
 
 \section{Measurement noise}
 
