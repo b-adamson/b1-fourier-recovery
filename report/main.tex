@@ -186,9 +186,9 @@ The reconstruction preserves the prominent vessels, but some faint background in
 
 
 \section{Measurement noise}
-I added complex Gaussian noise ($\sigma = \mathrm{RMS}(\mathbf{s}_f)/10^{\mathrm{SNR}/20}$) to the measurements at SNRs from 40 through 10 decibels. The reconstruction still worked overall but accuracy decreased with more noise. The best 1D NRMSE increased from $3.43\times10^{-3}$ to 0.109, still $\sim$6.7 times lower than the zero-filled method at 10\,dB. In 2D, NRMSE went from 0.073 to 0.151 as SNR decreased from 30 to 20\,dB.
+I added complex Gaussian noise ($\sigma = \mathrm{RMS}(\mathbf{s}_f)/10^{\mathrm{SNR}/20}$) to the measurements at SNRs from 40 to 10\,dB. The best 1D NRMSE (Figure~\ref{fig:lambda}(a)) increased from $3.43\times10^{-3}$ to 0.109, still $\sim$6.7 times lower than the zero-filled method at 10\,dB. In 2D, NRMSE went from 0.073 to 0.151 as SNR decreased from 30 to 20\,dB.
 
-The optimum reconstruction parameters were not the same after introducing noise, with the optimum $\lambda$ increasing as noise increased, roughly proportional to $\sigma$ in 1D, with a $32\times$ increase in $\sigma$ resulting in a $65\times$ increase in the optimal $\lambda$ (0.66 to 43). In 2D, the optimum $\lambda$ went up from approximately 20 to 80 as SNR decreased from 30 to 20\,dB. The optimum appeared this time (in contrast with the 1D case with no noise) since smaller $\lambda$ values ``overfit'' to the noise, whereas larger values produce too much shrinkage bias as before. At small $\lambda$, NRMSE increased by approximately 3.2 times per 10\,dB decrease in SNR, suggesting that the optimiser was in fact fitting the noise.
+The optimum $\lambda$ increased with noise: in 1D, a $32\times$ increase in $\sigma$ resulted in a $65\times$ increase in the optimal $\lambda$ (0.66 to 43). In 2D, the optimum $\lambda$ went up from approximately 20 to 80 as SNR decreased from 30 to 20\,dB. An optimum appeared since smaller $\lambda$ values ``overfit'' to the noise, whereas larger values produce too much shrinkage bias as before. At small $\lambda$, NRMSE increased by approximately 3.2 times per 10\,dB decrease in SNR, matching the $10^{0.5}$ increase in $\sigma$ and suggesting that the optimiser was fitting the noise.
 
 
 \section{Sampling patterns}
