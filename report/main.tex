@@ -39,7 +39,7 @@ In preparing this work, I have used AI tools to support the following activities
 \item \textbf{Coding and programming:} I used AI to help with code scaffolding, writing tests, debugging, minor modifications to the experiment scripts, refactoring and configuring the Python and LaTeX environment in VSCode. The core mathematical implementations, optimisation algorithms, validation and interpretation were my own work.
 \item \textbf{Figures, visualisations and formatting:} I used AI to enhance figure presentation, review figures for errors, prepare the LaTeX template, convert my drafted text into LaTeX, and typeset equations from the project brief into the LaTeX format.
 \end{itemize}
-Both the code and report were recorded in a private Git repository, with the commit history documenting the incremental edits, cuts and development of the code and report. The repository is available on request (link not provided for anonymity).
+Both the code and report were recorded in a private GitHub repository, with the commit history documenting the incremental edits, cuts and development of the code and report. The repository is available on request (link not provided for anonymity).
 
 I have reviewed and verified all AI-assisted content and take full responsibility for the accuracy,
 integrity, and originality of the final work. All prompts used for code generation are provided as an
@@ -61,9 +61,9 @@ In this project, I investigated sparsity-based Fourier reconstruction, initially
 
 
 \section{Method}
-I implemented the discrete Fourier transform (DFT) as a matrix $F$ with elements $F_{mn}=e^{-2\pi i k_m x_n}$ defined using centred spatial coordinates and frequencies. Comparing against the FFT gives a maximum error of $6.3\times10^{-14}$, while inverse reconstruction gives an error of $9.4\times10^{-15}$. These errors are consistent with an accumulated floating-point rounding error of order $10^{-13}$ (128 terms, values of order 10).
+I implemented the discrete Fourier transform (DFT) as a matrix $F$ with elements $F_{mn}=e^{-2\pi i k_m x_n}$ defined using centred spatial coordinates and frequencies. The DFT agreed with the FFT to rounding error (Table 1).
 
-The 2D DFT was implemented with the Kronecker product formula $F_2 = F_y \otimes F_x$, ordered for row-major flattening, where $x$ varies fastest. Undersampling was done by retaining a random 50\% of rows in $F$ using a constant random seed. Then I minimised the cost function:
+The 2D DFT was implemented with the Kronecker product formula $F_2 = F_y \otimes F_x$, ordered for row-major flattening, where $x$ varies fastest. Undersampling was done by retaining a random 50\% of rows in $F$ using a constant random seed. I minimised:
 \begin{equation}
 C(\mathbf{s}) = \frac{1}{2}\left\| F_u \mathbf{s} - \mathbf{s}_f \right\|_2^2 + \lambda \left\| \mathbf{s} \right\|_1
 \label{eq:cost}
@@ -81,7 +81,7 @@ H(s_j) =
 \label{eq:huber}
 \end{equation}
 
-So, overall, the gradient of the smoothed cost function was:
+The gradient of the smoothed cost function was:
 \begin{equation}
 \nabla C_a(\mathbf{s}) = F_u^H\left(F_u \mathbf{s} - \mathbf{s}_f\right) + \lambda \nabla H(\mathbf{s}), \qquad
 [\nabla H(\mathbf{s})]_j =
@@ -92,13 +92,13 @@ So, overall, the gradient of the smoothed cost function was:
 \label{eq:grad}
 \end{equation}
 
-Gradient descent was set up with the zero-filled reconstruction $\mathbf{s}^{(0)} = F_u^H\mathbf{s}_f/N$ as the initial estimate. The step size was set to $t = 1/L$, where $L = N + \lambda/a$, satisfying the convergence condition $0 < t < 2/L$. Early stopping was also added by looking at the relative change in the recorded L1 cost ($|C_j-C_{j-1}|/|C_{j-1}| < \mathrm{tol}$) and using a maximum iteration count. For the later experiments, a tolerance of $10^{-10}$ and a maximum of 100,000 iterations were used.
+Gradient descent was set up with the zero-filled reconstruction $\mathbf{s}^{(0)} = F_u^H\mathbf{s}_f/N$ as the initial estimate. The step size was set to $t = 1/L$, where $L = N + \lambda/a$, satisfying the convergence condition $0 < t < 2/L$. Early stopping used the relative change in the recorded L1 cost ($|C_j-C_{j-1}|/|C_{j-1}| < \mathrm{tol}$) and a maximum iteration count (later experiments: $10^{-10}$ and 100,000 iterations).
 
-To lower time and memory complexity, I used a matrix-free FFT. This reduced the computational complexity of the Fourier operations from $O(n^2)$ to $O(n \log n)$, where $n$ is the number of pixels. The forward operator selects the sampled coefficients, while the adjoint fills missing coefficients with 0, applies the inverse FFT and scales by $n$.
+I used a matrix-free FFT. The forward operator selects the sampled coefficients, while the adjoint fills missing coefficients with 0, applies the inverse FFT and scales by $n$.
 
-I used unit and adjoint tests to validate the implementation (FFT agreement, Fourier matrix orthogonality, finite-difference gradient checks, non-increasing cost, and TV/FFT adjoint consistency).
+I used unit and adjoint tests to validate the implementation (Table 1).
 
-Finally, the accuracy of the reconstruction is measured with NRMSE ($\|\mathbf{s}_{\mathrm{rec}}-\mathbf{s}\|_2/\|\mathbf{s}\|_2$), while SSIM assesses the contrast, luminance, and overall structure of the reconstructed magnitude images.
+The accuracy of the reconstruction is measured with NRMSE ($\|\mathbf{s}_{\mathrm{rec}}-\mathbf{s}\|_2/\|\mathbf{s}\|_2$), while SSIM assesses the contrast, luminance, and overall structure of the reconstructed magnitude images.
 
 
 \section{1D results}
@@ -134,6 +134,8 @@ DFT matrix vs FFT ($N=128$) & max error $6.3\times10^{-14}$ \\
 Inverse DFT reconstruction & max error $9.4\times10^{-15}$ \\
 FFT vs explicit operator ($44\times44$) & operators $5\times10^{-13}$, reconstructions $1.5\times10^{-15}$ \\
 TV operator & adjoint $1.8\times10^{-15}$, gradient $4.8\times10^{-8}$ \\
+Unit tests (26, all pass) & $F^HF=NI$, finite-difference gradients (L1, TV), \\
+ & non-increasing cost, FFT/TV operator adjoints \\
 \midrule
 \multicolumn{2}{l}{\textit{Efficiency}} \\
 BFGS (exact L1, 1D) & 204\,s, 172,202 cost evaluations, cost 18.469, NRMSE $2.71\times10^{-3}$ \\
@@ -173,7 +175,7 @@ Step multiplier $c \le 1.9,\ 2.1,\ 3$ & final cost 18.484, 18.599, 18.677 \\
 \caption{Comparison of ground-truth angiogram, zero-filled reconstruction, sparsity based reconstruction (using optimal $\lambda = 17.5$) and the corresponding reconstruction error. The NRMSE is reduced from 0.582 to 0.040 whilst still retaining prominent vascular details.}
 \label{fig:angio}
 \end{figure}
-I extended this procedure to the 2D angiogram. The DFT matrix had a 1\,GB memory requirement at full resolution, so I used a downsampled $44\times44$ version. The matrix-free FFT reduced reconstruction time 8.4 times (Table 1). The maximum difference between the two reconstructions was $1.5\times10^{-15}$, with a maximum difference of approximately $5\times10^{-13}$ between the two Fourier operators. This speed-up is expected to increase with image size due to the difference in computational time complexity ($O(n^2)$ versus $O(n\log n)$).
+I extended this procedure to the 2D angiogram. The DFT matrix had a 1\,GB memory requirement at full resolution, so I used a downsampled $44\times44$ version. The matrix-free FFT reduced reconstruction time 8.4 times (Table 1). The maximum difference between the two reconstructions was $1.5\times10^{-15}$, with a maximum difference of approximately $5\times10^{-13}$ between the two Fourier operators. This speed-up is expected to increase with image size due to the difference in computational time complexity ($O(n^2)$ versus $O(n\log n)$), where $n$ is the number of pixels.
 
 I subsequently reconstructed the full $90\times90$ resolution angiogram with the FFT operator. By using $\lambda \approx 17.5$, the NRMSE went down from 0.582 for the zero-filled reconstruction to 0.040. This time, the $\lambda$ sweep produced a U-shaped plot with NRMSE values of 0.060 at $\lambda = 3.16$ and 0.073 at $\lambda = 63.1$, either side of the minimum of 0.040.
 
