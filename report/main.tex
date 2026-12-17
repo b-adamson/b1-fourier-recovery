@@ -196,7 +196,60 @@ For every tested undersampling factor $R$, central square sampling outperformed 
 The main limitation was choosing $\lambda$ by comparing against the ground truth which would not be available with real MRI data. $\lambda$ could instead be estimated by matching the measurement residual to the expected noise level. Further work could investigate faster optimisation methods such as FISTA to make reconstruction at small $\lambda$ more practical. The results show that sparsity based reconstruction can recover missing information effectively, given that the sampling pattern and regularisation strength are properly chosen.
 
 \clearpage
+\begingroup\singlespacing
 \section*{Appendix: prompts used for code generation}
-% TODO: paste from ../AI_PROMPTS.md
+\footnotesize\setlength{\parskip}{1pt}
+Only prompts that produced code are listed, with what each produced. Tool: Claude Opus 5.5 (claude.ai).
+
+\smallskip\noindent\textbf{2026-12-07: supporting code and tests}\\
+Prompt (after sharing the project brief): asked Claude to generate supporting code and unit tests, leaving the DFT matrix, cost/gradient functions and optimiser as empty stubs for me to implement.
+
+Produced (as now in the repo):
+
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\topsep}{0pt}\setlength{\parsep}{0pt}
+\item \texttt{common.py}: \texttt{fft1c} as given in the brief, plus the matching \texttt{ifft1c}, \texttt{fft2c}, \texttt{ifft2c}; the brief's 1D test signal; \texttt{angio.mat} loading; \texttt{vec}/\texttt{unvec} reshaping; \texttt{matrix\_op} (wraps a matrix as forward/adjoint functions)
+\item \texttt{test\_recon.py}, \texttt{test\_common.py}: property tests (agreement with the FFT, finite-difference gradient checks, monotone cost, recovery of the test signal)
+\item \texttt{report/main.tex}: section headings and declaration page only
+\end{itemize}
+\smallskip\noindent\textbf{My own work}\\
+\texttt{recon.py} (DFT matrices, cost, Huber, gradients, optimisers), all experiment scripts and plots, validation, interpretation and report text.
+
+\smallskip\noindent\textbf{Later code-generation prompts}\\
+\smallskip\noindent\textbf{2026-12-14: presentational fixes to my scripts}\\
+Prompt: ``In \texttt{01\_dft\_validation.py}, \texttt{02\_undersampling.py} and \texttt{03\_reconstruction.py}, make three presentational fixes only, without changing any computation: (1) plot the true signal as \texttt{np.abs(s)} to remove the ComplexWarning; (2) in \texttt{03\_reconstruction.py}, plot the convergence curve as \texttt{costs - costs.min() + 1e-16} on the log axis, with the y-label updated to match; (3) format the printed error and NRMSE values to 3 significant figures in scientific notation. Then add this prompt to \texttt{AI\_PROMPTS.md}.''
+
+Changed: plot calls for the true signal (\texttt{np.abs(s)}), the convergence-plot y-values and y-label in \texttt{03}, and print formatting (\texttt{:.2e}). No computation changed.
+
+\smallskip\noindent\textbf{2026-12-15: lambda sweep adjustments}\\
+Prompt: ``In \texttt{06\_lambda\_sweep.py}: (1) change the sweep to \texttt{lams = np.logspace(-2.5, 1.5, 12)} and \texttt{n\_seeds = 3}; (2) exclude runs that hit the iteration limit from the mean and standard deviation using NaN masking; (3) remove the best-lambda vertical line and rename the best-lambda print to ``Smallest-error lambda''. Don't change the solver or any other file. Then add this prompt to \texttt{AI\_PROMPTS.md}.''
+
+Changed by Claude: (3) only, plus \texttt{np.argmin} $\rightarrow$ \texttt{np.nanargmin} so the NaN masking from (2) can't select an all-NaN entry. Items (1) and (2) I had already made myself. Solver unchanged.
+
+\smallskip\noindent\textbf{2026-12-15: angiogram figure colour scale}\\
+Prompt: ``In \texttt{07\_angio\_2d.py}, make one presentational fix only, without changing any computation: give all four image panels the same colour scale, using \texttt{vmin=0} and \texttt{vmax=np.abs(S).max()}. Then add this prompt to \texttt{AI\_PROMPTS.md}.''
+
+Changed by Claude: added \texttt{vmin=0, vmax=vmax} to the error panel's \texttt{imshow} (the other three panels already used it). No computation changed.
+
+\smallskip\noindent\textbf{2026-12-15: full-resolution lambda sweep (\texttt{09\_angio\_full.py})}\\
+Prompt: ``Code changes only, in \texttt{09\_angio\_full.py}: set the sweep to \texttt{np.logspace(-1, 2, 8)} and \texttt{n\_iter = 50\_000}; measure the solver time after it returns; select the best lambda from converged runs only, with hollow markers for non-converged runs; print lambda/lambda\_max.''
+
+\smallskip\noindent\textbf{2026-12-16: sampling-pattern script (\texttt{12\_sampling\_patterns.py})}\\
+Prompt: ``Code changes only, in \texttt{12\_sampling\_patterns.py}: set \texttt{n\_iter = 150\_000}; print each mask's captured energy, whether k = 0 is sampled, and the zero-filled NRMSE; exclude non-converged runs when selecting lambda; save partial results after each pattern.''
+
+\smallskip\noindent\textbf{2026-12-16: figure presentation fixes (all experiment scripts)}\\
+Tool: Claude Sonnet 5.5.
+
+Prompt (summarised from a pasted numbered list of figure problems): save figures with a tight bounding box; constrained layout for multi-row image grids; remove titles (captions replace them); remove the artificial drop at the end of convergence plots; distinguish the two tolerance lines and correct the relaxed value to 1e-10; remove the zero-filled line from the lambda plot; move the DFT legend; plot C - C\_min for step size; show a representative seed in the sampling-pattern figure; remove redundant figures and panels; label threshold lines; add a k-space colour bar; use one number format.
+
+Changed by Claude: plotting code in \texttt{01}-\texttt{16} and \texttt{utils.py} (tight bounding box, number formatting). Added reference runs used only to obtain C\_min (\texttt{03}, \texttt{09}, \texttt{13}) and a diagnostic section in \texttt{09} for the two convergence figures. Removed the \texttt{brute\_force} and \texttt{sampling\_nrmse} figures. Solver and experiment settings unchanged.
+
+\smallskip\noindent\textbf{2026-12-16: refactoring, tests and documentation}\\
+Tool: Claude Sonnet 5.5.
+
+Prompt (summarised from a pasted task list, confirmed with ``yes''): delete the local copies of helpers in the scripts; save results in \texttt{06}, \texttt{09}, \texttt{10}; remove the \texttt{ista} stub and its tests; update \texttt{README.md}; make paths independent of the working directory; merge \texttt{gradient\_descent\_tv} into \texttt{gradient\_descent}; add tests for \texttt{fft\_op} and \texttt{tv\_op}; add docstrings in \texttt{recon.py}.
+
+Changed by Claude: helpers moved to \texttt{utils.py}, \texttt{np.savez} in \texttt{06}, \texttt{09}, \texttt{10}, \texttt{README.md}, working-directory-independent paths, tests for \texttt{fft\_op} and \texttt{tv\_op}, and removal of the \texttt{ista} stub. The solver merge and \texttt{recon.py} docstrings were reverted; I merged the two solvers myself afterwards.
+
+\endgroup
 
 \end{document}
