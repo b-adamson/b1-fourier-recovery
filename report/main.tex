@@ -57,13 +57,32 @@ In this project, I investigated sparsity-based Fourier reconstruction, initially
 I implemented the discrete Fourier transform (DFT) as a matrix $F$ with elements defined using centred spatial coordinates and frequencies. Comparing against the FFT gives a maximum error of $6.3\times10^{-14}$, while inverse reconstruction gives an error of $9.4\times10^{-15}$. These errors are consistent with floating-point rounding across the whole sum, given that double-precision rounding is of the order of $10^{-16}$.
 
 The 2D DFT was implemented in Python with the Kronecker product formula $F_2 = F_y \otimes F_x$, adjusted for row-major flattening, where $x$ varies fastest. Undersampling was done by retaining a random 50\% of rows in $F$. Then I minimised the cost function:
-% TODO: cost function equation
+\begin{equation}
+C(\mathbf{s}) = \frac{1}{2}\left\| F_u \mathbf{s} - \mathbf{s}_f \right\|_2^2 + \lambda \left\| \mathbf{s} \right\|_1
+\label{eq:cost}
+\end{equation}
 
 Huber smoothing was used to deal with the gradient being undefined at 0.
-% TODO: Huber smoothing formula
+\begin{equation}
+\|\mathbf{s}\|_1 \approx \sum_j H(s_j), \qquad
+H(s_j) =
+\begin{cases}
+\dfrac{|s_j|^2}{2a}, & |s_j| < a \\[6pt]
+|s_j| - \dfrac{a}{2}, & |s_j| \ge a
+\end{cases}
+\label{eq:huber}
+\end{equation}
 
 So, overall, the gradient of the smoothed cost function was:
-% TODO: gradient formula
+\begin{equation}
+\nabla C(\mathbf{s}) = F_u^H\left(F_u \mathbf{s} - \mathbf{s}_f\right) + \lambda \nabla H(\mathbf{s}), \qquad
+[\nabla H(\mathbf{s})]_j =
+\begin{cases}
+\dfrac{s_j}{a}, & |s_j| < a \\[6pt]
+\dfrac{s_j}{|s_j|}, & |s_j| \ge a
+\end{cases}
+\label{eq:grad}
+\end{equation}
 
 Gradient descent was set up with the zero-filled reconstruction as the initial estimate. The step size was set to $t = 1/L$, where $L = N + \lambda/a$. Early stopping was also added by looking at the relative change in the recorded L1 cost and using a maximum iteration count. For the later experiments, a tolerance of $10^{-10}$ and a maximum of 100,000 iterations were used.
 
