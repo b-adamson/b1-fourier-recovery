@@ -112,7 +112,7 @@ Finally, the accuracy of the reconstruction is measured with NRMSE ($\|\mathbf{s
 \includegraphics[width=\linewidth]{reconstruction.pdf}
 \caption{}\label{fig:1d-recon}
 \end{subfigure}
-\caption{TODO (your caption): (a) regular vs random undersampling with pseudo-inverse; (b) sparse reconstruction and convergence.}
+\caption{(a) Comparing regular and random 50\% undersampling with pseudo-inverse reconstruction (note the coherent artefacts caused by aliasing in regular sampling versus incoherent in random sampling). (b) Sparse reconstruction of the randomly undersampled signal. The original spikes are recovered and the objective function converges.}
 \label{fig:1d}
 \end{figure}
 
@@ -146,7 +146,7 @@ Huber $a = 10^{-2},\,10^{-3},\,10^{-4}$ & 550, 2324, 19948 iterations; NRMSE 4.7
 Step multiplier $c \le 1.9,\ 2.1,\ 3$ & final cost 18.484, 18.599, 18.677 \\
 \bottomrule
 \end{tabular}
-\caption{TODO (your caption): validation, efficiency and tuning results.}
+\caption{Overall summary of parameter tuning, computational efficiency and numerical validation. The validation results show that the DFT and FFT implementations agree, that the gradient agrees with its finite-difference estimate and that the operators satisfy their respective adjoint tests. BFGS, gradient descent, explicit DFT and matrix-free FFT efficiencies are all compared here. The effect of the Huber parameter and step size multiplier on reconstruction accuracy and convergence are also shown.}
 \label{tab:results}
 \end{table}
 
@@ -163,14 +163,14 @@ Step multiplier $c \le 1.9,\ 2.1,\ 3$ & final cost 18.484, 18.599, 18.677 \\
 \includegraphics[width=\linewidth]{angio_full_lambda.pdf}
 \caption{}\label{fig:lambda-2d}
 \end{subfigure}
-\caption{TODO (your caption): (a) 1D NRMSE vs $\lambda$ for each SNR, including noiseless; (b) full-resolution angiogram NRMSE vs $\lambda$ (all runs satisfied the stopping criterion).}
+\caption{(a) Compares effect of $\lambda$ on 1D NRMSE for different SNRs, including the case without any noise. (b) NRMSE of the full resolution angiogram reconstruction against $\lambda$ (minimum at $\lambda \approx 17.5$). All runs in the refined sweep in (b) satisfied the stopping criterion.}
 \label{fig:lambda}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{angio_full.pdf}
-\caption{TODO (your caption): ground truth, zero-filled, best reconstruction ($\lambda \approx 17.5$) and error, on the same colour scale.}
+\caption{Comparison of ground-truth angiogram, zero-filled reconstruction, sparsity based reconstruction (using optimal $\lambda = 17.5$) and the corresponding reconstruction error. The NRMSE is reduced from 0.582 to 0.040 whilst still retaining prominent vascular details.}
 \label{fig:angio}
 \end{figure}
 I extended this procedure to the 2D angiogram. The DFT matrix had a 1\,GB memory requirement at full resolution, so I used a downsampled $44\times44$ version. The matrix-free FFT reduced reconstruction time 8.4 times (Table 1). The maximum difference between the two reconstructions was $1.5\times10^{-15}$, with a maximum difference of approximately $5\times10^{-13}$ between the two Fourier operators. This speed-up is expected to increase with image size due to the difference in computational time complexity ($O(n^2)$ versus $O(n\log n)$).
@@ -195,7 +195,7 @@ The optimum reconstruction parameters were not the same after introducing noise,
 \centering
 \includegraphics[width=\linewidth]{sampling_patterns.pdf}\\[2pt]
 \includegraphics[width=0.8\linewidth]{ssim.pdf}
-\caption{TODO (your caption): sampling masks at 33\% and reconstructions (top); mean NRMSE and SSIM per pattern over three seeds (bottom).}
+\caption{Comparison of four uniform random, central square, variable density and variable density lines sampling patterns at 33\% sampling. Top shows sampling masks, the reconstructions and total energy captured in k-space as a percent for seed 2 of each pattern. Bottom shows mean NRMSE and SSIM averaged across the three random seeds on each pattern.}
 \label{fig:sampling}
 \end{figure}
 By investigating the energy distribution in k-space I found that the centre $20\times20$ square (only 4.9\% of the space) contained 69.8\% of the total energy. Central frequencies describe contrast, while outer frequencies describe fine details.
@@ -207,12 +207,6 @@ The worst seed of each random pattern missed $k=0$, and uniform seed 1 captured 
 
 \section{Extensions}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.8\linewidth]{undersampling_factor.pdf}
-\caption{TODO (your caption): NRMSE and SSIM vs undersampling factor $R$; dashed line marks the SSIM $\geq 0.9$ threshold.}
-\label{fig:R}
-\end{figure}
 For every tested undersampling factor $R$, central square sampling outperformed uniform random sampling. Using SSIM $\geq 0.9$ as a threshold for reconstruction quality, where the vessels still appear continuous, central square stayed acceptable up to $R=3$ (SSIM 0.935), while uniform random never met the threshold.
 
 L1 performed better than total variation (TV) on the angiogram (NRMSE 0.097 versus 0.183) since the thin vessels are more accurately represented by pixel sparsity than piecewise-constant regions. However, on the blurry angiogram, TV performed better since the differences between neighbouring pixels are sparser (NRMSE 0.037 versus 0.043, SSIM 0.991 versus 0.972).
