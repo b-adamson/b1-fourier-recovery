@@ -165,23 +165,23 @@ Step multiplier $c \le 1.9,\ 2.1,\ 3$ & final cost 18.484, 18.599, 18.677 \\
 \includegraphics[width=\linewidth]{angio_full_lambda.pdf}
 \caption{}\label{fig:lambda-2d}
 \end{subfigure}
-\caption{(a) Compares effect of $\lambda$ on 1D NRMSE for different SNRs, including the case without any noise. (b) NRMSE of the full resolution angiogram reconstruction against $\lambda$ (minimum at $\lambda \approx 17.5$). All runs in the refined sweep in (b) satisfied the stopping criterion.}
+\caption{(a) Compares effect of $\lambda$ on 1D NRMSE for different SNRs, including the case without any noise. (b) NRMSE of the full resolution angiogram reconstruction against $\lambda$. All runs in the refined sweep in (b) satisfied the stopping criterion.}
 \label{fig:lambda}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{angio_full.pdf}
-\caption{Comparison of ground-truth angiogram, zero-filled reconstruction, sparsity based reconstruction (using optimal $\lambda = 17.5$) and the corresponding reconstruction error. The NRMSE is reduced from 0.582 to 0.040 whilst still retaining prominent vascular details.}
+\caption{Comparison of ground-truth angiogram, zero-filled reconstruction, sparsity based reconstruction and the corresponding reconstruction error.}
 \label{fig:angio}
 \end{figure}
-I extended this procedure to the 2D angiogram. The DFT matrix had a 1\,GB memory requirement at full resolution, so I used a downsampled $44\times44$ version. The matrix-free FFT reduced reconstruction time 8.4 times (Table 1). The maximum difference between the two reconstructions was $1.5\times10^{-15}$, with a maximum difference of approximately $5\times10^{-13}$ between the two Fourier operators. This speed-up is expected to increase with image size due to the difference in computational time complexity ($O(n^2)$ versus $O(n\log n)$), where $n$ is the number of pixels.
+The DFT matrix had a 1\,GB memory requirement at full resolution, so I used a downsampled $44\times44$ version. The matrix-free FFT reduced reconstruction time 8.4 times (Table~\ref{tab:results}). Both implementations agreed to rounding error (Table~\ref{tab:results}). This speed-up is expected to increase with image size due to the different computational complexities ($O(n^2)$ versus $O(n\log n)$), where $n$ is the number of pixels.
 
-I subsequently reconstructed the full $90\times90$ resolution angiogram with the FFT operator. By using $\lambda \approx 17.5$, the NRMSE went down from 0.582 for the zero-filled reconstruction to 0.040. This time, the $\lambda$ sweep produced a U-shaped plot with NRMSE values of 0.060 at $\lambda = 3.16$ and 0.073 at $\lambda = 63.1$, either side of the minimum of 0.040.
+I reconstructed the full $90\times90$ resolution angiogram with the FFT operator. By using $\lambda \approx 17.5$, the NRMSE went down from 0.582 for the zero-filled reconstruction to 0.040. The $\lambda$ sweep produced a U-shaped plot (Figure~\ref{fig:lambda}(b)).
 
-This result is explained by the fact that, unlike the 1D signal, the angiogram is not exactly sparse because the background has faint tissue and vessels with faint but non-zero intensities. Increasing $\lambda$ initially reduces aliasing but then starts to remove genuine content we care about, due to the shrinkage induced by L1 regularisation.
+Unlike the 1D signal, the angiogram is not exactly sparse because the background has tissue and vessels with faint but non-zero intensities. Increasing $\lambda$ initially reduces aliasing but then removes genuine content, due to the shrinkage induced by L1 regularisation.
 
-Ultimately, the reconstructed image preserves the overall structure and intensity of the most prominent vessels and removes most of the aliasing. However, some faint background information is lost, as shown by the faint, spread-out errors in the error image.
+The reconstruction preserves the prominent vessels, but some faint background information is lost, as shown in the error image (Figure~\ref{fig:angio}).
 
 
 
