@@ -130,8 +130,18 @@ I compared four patterns at 33\% sampling, using three seeds each and tweaking $
 The worst seed of each random pattern missed $k=0$, and uniform seed 1 captured only 24\% of the total energy (NRMSE 0.48). Guaranteeing central measurements therefore reduces both error and variance. Notably, line sampling did worse than variable density point sampling even when the centre was sampled (NRMSE of approximately 0.18 compared to 0.12), suggesting the aliasing was more coherent due to the structured sampling of whole lines, similar to the regular undersampling in Section 3. However, Cartesian MRI acquires k-space line by line, limiting the practicality of random point sampling.
 
 
+\section{Extensions}
+For every tested undersampling factor $R$, central square sampling outperformed uniform random sampling. Using SSIM $\geq 0.9$ as a threshold for reconstruction quality, where the vessels still appear continuous, central square stayed acceptable up to $R=3$ (SSIM 0.935), while uniform random never met the threshold.
+
+L1 performed better than total variation (TV) on the angiogram (NRMSE 0.097 versus 0.183) since the thin vessels are more accurately represented by pixel sparsity than piecewise-constant regions. However, on the blurry angiogram, TV performed better since the differences between neighbouring pixels are sparser (NRMSE 0.037 versus 0.043, SSIM 0.991 versus 0.972).
+
+The matrix-free FFT and SSIM extensions were covered in Sections 4 and 6 respectively.
+
 \section{Discussion}
 % TODO: difficulties, extensions with more time.
+
+\section{Conclusion}
+% TODO: best result in numbers + main lesson (~40 words)
 
 \clearpage
 \section*{Appendix: prompts used for code generation}
