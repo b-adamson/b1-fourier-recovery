@@ -53,11 +53,11 @@ Candidate number: 1097344
 \end{center}
 
 \section{Introduction}
-Magnetic resonance imaging (or MRI) doesn't directly measure image intensities but instead uses spatial frequency information in the Fourier domain (or ``k-space''). It is possible to reduce scan times and improve efficiency and patient experience by reducing the number of measurements obtained. However, zero-filled inverse FFT reconstruction from undersampled k-space produces aliasing due to missing frequency content.
+Magnetic resonance imaging (MRI) does not directly measure image intensities but instead uses spatial frequency information in the Fourier domain (``k-space''). Fewer measurements reduce scan times and improve patient experience. However, zero-filled inverse FFT reconstruction from undersampled k-space produces aliasing due to missing frequency content.
 
-Compressed sensing uses prior information about the structure of the image to address this. If an image is sparse (mostly zero), you can formulate its reconstruction as an optimisation problem that balances agreement with the actual measurements against sparsity. L1 regularisation promotes solutions that are more sparse, allowing the missing information to be estimated without additional measurements.
+Compressed sensing uses prior information about the structure of the image to address this. If an image is sparse (mostly zero), its reconstruction can be formulated as an optimisation problem. L1 regularisation promotes sparser solutions, allowing the missing information to be estimated without additional measurements.
 
-In this project, I investigated sparsity-based Fourier reconstruction, initially using a 1D signal before extending it to a realistic 2D angiogram. The impacts of optimisation parameters, noise, sampling patterns and undersampling factor were investigated, alongside extensions involving structural similarity, a matrix-free FFT and total variation.
+In this project, I investigated sparsity-based Fourier reconstruction, using a 1D signal and a realistic 2D angiogram. I also explored optimisation parameters, noise, sampling patterns and undersampling factor, alongside extensions involving structural similarity, a matrix-free FFT and total variation.
 
 
 \section{Method}
