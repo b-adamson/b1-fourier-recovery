@@ -140,10 +140,10 @@ L1 performed better than total variation (TV) on the angiogram (NRMSE 0.097 vers
 The matrix-free FFT and SSIM extensions were covered in Sections 4 and 6 respectively.
 
 \section{Discussion}
-% TODO: difficulties, extensions with more time.
+One difficulty was choosing the stopping tolerance, as the reconstruction at $\lambda=13.9$ was still improving when it reached the iteration cap with a tolerance of $10^{-12}$, showing a trade-off between runtime and reconstruction accuracy. The main limitation was choosing $\lambda$ by comparing against the ground truth which would of course not be available with real MRI data. $\lambda$ could instead be estimated by matching the measurement residual to the expected noise level. Further work could investigate faster optimisation methods such as FISTA to make reconstruction at small $\lambda$ more practical.
 
 \section{Conclusion}
-% TODO: best result in numbers + main lesson (~40 words)
+Ultimately, the full resolution angiogram was reconstructed with NRMSE of 0.040 from just 50\% of the Fourier measurements. The results show that sparsity based reconstruction can recover missing information effectively, given that the sampling pattern and regularisation strength are properly chosen.
 
 \clearpage
 \section*{Appendix: prompts used for code generation}
