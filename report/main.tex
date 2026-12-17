@@ -50,19 +50,20 @@ Magnetic resonance imaging (or MRI) doesn't directly measure image intensities b
 
 Compressed sensing uses prior information about the structure of the image to address this. If an image is sparse (mostly zero), you can formulate its reconstruction as an optimisation problem that balances agreement with the actual measurements against sparsity. L1 regularisation promotes solutions that are more sparse, allowing the missing information to be estimated without additional measurements.
 
-In this project, I investigated sparsity-based Fourier reconstruction, initially using a 1D signal before extending it to a realistic 2D angiogram. The impacts of optimisation parameters, noise, sampling patterns, undersampling, structural similarity, computational complexity, and total variation were all investigated.
+In this project, I investigated sparsity-based Fourier reconstruction, initially using a 1D signal before extending it to a realistic 2D angiogram. The impacts of optimisation parameters, noise, sampling patterns and undersampling factor were investigated, alongside extensions involving structural similarity, a matrix-free FFT and total variation.
 
 
 \section{Method}
-I implemented the discrete Fourier transform (DFT) as a matrix $F$ with elements defined using centred spatial coordinates and frequencies. Comparing against the FFT gives a maximum error of $6.3\times10^{-14}$, while inverse reconstruction gives an error of $9.4\times10^{-15}$. These errors are consistent with floating-point rounding across the whole sum, given that double-precision rounding is of the order of $10^{-16}$.
+I implemented the discrete Fourier transform (DFT) as a matrix $F$ with elements $F_{mn}=e^{-2\pi i k_m x_n}$ defined using centred spatial coordinates and frequencies. Comparing against the FFT gives a maximum error of $6.3\times10^{-14}$, while inverse reconstruction gives an error of $9.4\times10^{-15}$. These errors are consistent with floating-point rounding across the whole sum, given that double-precision rounding is of the order of $10^{-16}$, with 128 terms and values of order 10 giving a rough rounding error scale of $10^{-13}$.
 
-The 2D DFT was implemented in Python with the Kronecker product formula $F_2 = F_y \otimes F_x$, adjusted for row-major flattening, where $x$ varies fastest. Undersampling was done by retaining a random 50\% of rows in $F$. Then I minimised the cost function:
+The 2D DFT was implemented in Python with the Kronecker product formula $F_2 = F_y \otimes F_x$, ordered for row-major flattening, where $x$ varies fastest. Undersampling was done by retaining a random 50\% of rows in $F$ using a constant random seed. Then I minimised the cost function:
 \begin{equation}
 C(\mathbf{s}) = \frac{1}{2}\left\| F_u \mathbf{s} - \mathbf{s}_f \right\|_2^2 + \lambda \left\| \mathbf{s} \right\|_1
 \label{eq:cost}
 \end{equation}
+$\lambda$ controls the balance between agreement with the measurements and sparsity.
 
-Huber smoothing was used to deal with the gradient being undefined at 0.
+Huber smoothing was used to deal with the gradient of the absolute value being undefined at 0. The parameter $a$ controls the size of the quadratic region.
 \begin{equation}
 \|\mathbf{s}\|_1 \approx \sum_j H(s_j), \qquad
 H(s_j) =
@@ -75,7 +76,7 @@ H(s_j) =
 
 So, overall, the gradient of the smoothed cost function was:
 \begin{equation}
-\nabla C(\mathbf{s}) = F_u^H\left(F_u \mathbf{s} - \mathbf{s}_f\right) + \lambda \nabla H(\mathbf{s}), \qquad
+\nabla C_a(\mathbf{s}) = F_u^H\left(F_u \mathbf{s} - \mathbf{s}_f\right) + \lambda \nabla H(\mathbf{s}), \qquad
 [\nabla H(\mathbf{s})]_j =
 \begin{cases}
 \dfrac{s_j}{a}, & |s_j| < a \\[6pt]
@@ -84,14 +85,13 @@ So, overall, the gradient of the smoothed cost function was:
 \label{eq:grad}
 \end{equation}
 
-Gradient descent was set up with the zero-filled reconstruction as the initial estimate. The step size was set to $t = 1/L$, where $L = N + \lambda/a$. Early stopping was also added by looking at the relative change in the recorded L1 cost and using a maximum iteration count. For the later experiments, a tolerance of $10^{-10}$ and a maximum of 100,000 iterations were used.
+Gradient descent was set up with the zero-filled reconstruction $\mathbf{s}^{(0)} = F_u^H\mathbf{s}_f/N$ as the initial estimate. The step size was set to $t = 1/L$, where $L = N + \lambda/a$, satisfying the convergence condition $0 < t < 2/L$. Early stopping was also added by looking at the relative change in the recorded L1 cost ($|C_j-C_{j-1}|/|C_{j-1}| < \mathrm{tol}$) and using a maximum iteration count. For the later experiments, a tolerance of $10^{-10}$ and a maximum of 100,000 iterations were used.
 
-To lower time and memory complexity, I used a matrix-free FFT. This reduced the computational complexity of the Fourier operations from $O(n^2)$ to $O(n \log n)$, avoiding approximately 1\,GB of matrix storage at full resolution. The forward operator selects the sampled coefficients, while the adjoint fills missing coefficients with 0, applies the inverse FFT and scales by $n$. Multiplying by $n$ accounts for the normalisation of the inverse FFT.
+To lower time and memory complexity, I used a matrix-free FFT. This reduced the computational complexity of the Fourier operations from $O(n^2)$ to $O(n \log n)$, where $n$ is the number of pixels, avoiding approximately 1\,GB of matrix storage at full resolution. The forward operator selects the sampled coefficients, while the adjoint fills missing coefficients with 0, applies the inverse FFT and scales by $n$. Multiplying by $n$ accounts for the normalisation of the inverse FFT.
 
-I used unit tests to validate much of this, specifically FFT agreement, Fourier matrix orthogonality, finite-difference gradient checks, and non-increasing cost under the tested conditions. Adjoint tests also confirmed the total variation and FFT operators.
+I used unit tests to validate much of this, specifically FFT agreement, Fourier matrix orthogonality, finite-difference gradient checks, and non-increasing cost under the tested conditions. Separate adjoint tests also validated the total variation and FFT operators.
 
-Finally, the accuracy of the reconstruction is measured with NRMSE, while SSIM assesses the contrast, luminance, and overall structure of the reconstructed magnitude images.
-% TODO (from feedback): DFT formula; rounding argument middle step; "adjusted" wording; define lambda and a before use; why 1/L; zero-filled formula; stopping condition; adjoint checks are scripts not unit tests; NRMSE formula; intro list split; formal tone
+Finally, the accuracy of the reconstruction is measured with NRMSE ($\|\mathbf{s}_{\mathrm{rec}}-\mathbf{s}\|_2/\|\mathbf{s}\|_2$), while SSIM assesses the contrast, luminance, and overall structure of the reconstructed magnitude images.
 
 
 \section{1D results}
