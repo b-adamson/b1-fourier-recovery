@@ -123,6 +123,12 @@ The optimum reconstruction parameters were not the same after introducing noise,
 
 
 \section{Sampling patterns}
+By investigating the energy distribution in k-space I found that the centre $20\times20$ square (only 4.9\% of the space) contained 69.8\% of the total energy. Central frequencies describe contrast, while outer frequencies describe fine details.
+
+I compared four patterns at 33\% sampling, using three seeds each and tweaking $\lambda$ per pattern. From lowest to highest NRMSE I found central square sampling had $0.098 \pm 0.002$, variable density had $0.163 \pm 0.059$, variable density lines had $0.282 \pm 0.141$ and uniform random had $0.319 \pm 0.116$ (mean $\pm$ standard deviation across seeds). SSIM produced the same ranking.
+
+The worst seed of each random pattern missed $k=0$, and uniform seed 1 captured only 24\% of the total energy (NRMSE 0.48). Guaranteeing central measurements therefore reduces both error and variance. Notably, line sampling did worse than variable density point sampling even when the centre was sampled (NRMSE of approximately 0.18 compared to 0.12), suggesting the aliasing was more coherent due to the structured sampling of whole lines, similar to the regular undersampling in Section 3. However, Cartesian MRI acquires k-space line by line, limiting the practicality of random point sampling.
+
 
 \section{Discussion}
 % TODO: difficulties, extensions with more time.
