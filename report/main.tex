@@ -3,7 +3,7 @@
 % Build: latexmk -pdf main.tex (figures go in figs/).
 % Skeleton only: headings. All text and figures are mine.
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2cm]{geometry}
+\usepackage[margin=20mm]{geometry}  % dept rule: margins >= 20 mm
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
 \usepackage{amsmath,amssymb}
@@ -12,6 +12,8 @@
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[hidelinks]{hyperref}
 \usepackage{titlesec}
+\usepackage{setspace}
+\doublespacing  % dept rule: double-line spacing
 \titleformat{\section}{\normalsize\bfseries}{\thesection}{0.5em}{}
 \titlespacing*{\section}{0pt}{6pt}{2pt}
 \setlength{\parskip}{3pt}
@@ -22,7 +24,7 @@
 \newcommand{\fig}[2][\linewidth]{\IfFileExists{figs/#2}{\includegraphics[width=#1]{#2}}{\fbox{\parbox{#1}{\centering\vspace{1.5cm}\texttt{\detokenize{#2}}\vspace{1.5cm}}}}}
 
 \begin{document}
-\pagestyle{empty}
+\pagestyle{plain}  % dept rule: all pages numbered
 
 % ---------------------------------------------------------------- AI declaration (separate page)
 \section*{Declaration of AI use}
