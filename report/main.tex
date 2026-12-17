@@ -5,9 +5,12 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=20mm]{geometry}  % dept rule: margins >= 20 mm
 \usepackage[T1]{fontenc}
-\usepackage{mathptmx}
+\usepackage{helvet}  % Arial-like sans-serif (not scaled, so text stays 11 pt)
+\renewcommand{\familydefault}{\sfdefault}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
 \usepackage{float}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[hidelinks]{hyperref}
@@ -33,8 +36,8 @@ In preparing this work, I have used AI tools to support the following activities
 \item \textbf{Literature search and idea generation:} I used AI to assist with initial planning of the project, clarify unfamiliar mathematical concepts, suggest experiments and pose questions to me to properly explain experimental results. No AI-assisted literature search was performed, and the interpretation of the results was my own.
 \item \textbf{Spelling and grammar:} I used AI to identify spelling and grammatical errors which I corrected myself.
 \item \textbf{Writing and language refinement:} I used AI to suggest a structure for the report, provide feedback on clarity and accuracy, and identify areas where the initial drafts could be condensed. I revised my writing myself, including rewording suggested phrases.
-\item \textbf{Coding and programming:} I used AI to help with code scaffolding, writing tests, debugging, minor modifications to the experiment scripts, refactoring and configuring the Python and \LaTeX{} environment in VSCode. The core mathematical implementations, optimisation algorithms, validation and interpretation were my own work.
-\item \textbf{Figures, visualisations and formatting:} I used AI to enhance figure presentation, review figures for errors, prepare the \LaTeX{} template, convert my drafted text into \LaTeX{}, and typeset equations from the project brief into the \LaTeX{} format.
+\item \textbf{Coding and programming:} I used AI to help with code scaffolding, writing tests, debugging, minor modifications to the experiment scripts, refactoring and configuring the Python and LaTeX environment in VSCode. The core mathematical implementations, optimisation algorithms, validation and interpretation were my own work.
+\item \textbf{Figures, visualisations and formatting:} I used AI to enhance figure presentation, review figures for errors, prepare the LaTeX template, convert my drafted text into LaTeX, and typeset equations from the project brief into the LaTeX format.
 \end{itemize}
 Both the code and report were recorded in a private Git repository, with the commit history documenting the incremental edits, cuts and development of the code and report. The repository is available on request (link not provided for anonymity).
 
@@ -99,6 +102,20 @@ Finally, the accuracy of the reconstruction is measured with NRMSE ($\|\mathbf{s
 
 
 \section{1D results}
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{undersampling.pdf}
+\caption{}\label{fig:1d-undersampling}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{reconstruction.pdf}
+\caption{}\label{fig:1d-recon}
+\end{subfigure}
+\caption{TODO (your caption): (a) regular vs random undersampling with pseudo-inverse; (b) sparse reconstruction and convergence.}
+\label{fig:1d}
+\end{figure}
+
 Regular undersampling generated exact copies of the initial spikes, each 64 samples apart and half the original intensity. The measurements cannot distinguish between the original spikes and their copies, so the true spike positions cannot be uniquely recovered. Random undersampling approximately halved the spike heights but added unwanted artefacts in the backdrop, making the spike of height 0.5 at $x = 23$ hard to distinguish. The incoherence of these artefacts allows sparsity-based reconstruction to properly distinguish the actual signal from the background.
 
 The sparsity approach reduced NRMSE from 0.713 to $4.78\times10^{-3}$, converging at 550 iterations, and the small spike was recovered with a reduced height of 0.476 (caused by the fact that L1 regularisation introduces a shrinkage bias for non-zero values). The almost linear decrease in $C - C_{\min}$ on the log axis suggests approximately geometric convergence.
@@ -107,8 +124,55 @@ Gradient descent was $\sim$266 times faster than BFGS (0.77\,s vs 204\,s). BFGS 
 
 I chose $a = 10^{-3}$ as the Huber parameter since it gave an NRMSE within 7\% of BFGS but with 88\% fewer iterations than $10^{-4}$. The use of step-size multipliers up to $c = 1.9$ reached that same minimum (18.48), but higher $c$ ($c > 2$) resulted in slightly higher final costs (18.60 and 18.68). For runs satisfying the stopping criterion, NRMSE monotonically increased with $\lambda$ because the original signal was exactly sparse and the data had no noise. Increasing $\lambda$ therefore only increased the shrinkage bias. However, smaller $\lambda$ required more iterations. Reducing $\lambda$ by a factor of 5.1 increased the number of iterations by a factor of 4.9, suggesting an approximately inverse relationship. A non-zero $\lambda$ is needed to favour sparse solutions, since multiple signals can satisfy the same measurements. The effect of approximate sparsity and measurement noise on the optimal $\lambda$ is further discussed in Sections 4 and 5.
 
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{ll}
+\toprule
+\multicolumn{2}{l}{\textit{Validation}} \\
+DFT matrix vs FFT ($N=128$) & max error $6.3\times10^{-14}$ \\
+Inverse DFT reconstruction & max error $9.4\times10^{-15}$ \\
+FFT vs explicit operator ($44\times44$) & operators $5\times10^{-13}$, reconstructions $1.5\times10^{-15}$ \\
+TV operator & adjoint $1.8\times10^{-15}$, gradient $4.8\times10^{-8}$ \\
+\midrule
+\multicolumn{2}{l}{\textit{Efficiency}} \\
+BFGS (exact L1, 1D) & 204\,s, 172,202 cost evaluations, cost 18.469, NRMSE $2.71\times10^{-3}$ \\
+Gradient descent ($a=10^{-2}$, 1D) & 0.77\,s, 550 iterations, cost 18.622, NRMSE $4.78\times10^{-3}$ \\
+Explicit DFT matrix ($44\times44$) & 60\,MB, reconstruction 39.5\,s \\
+Matrix-free FFT ($44\times44$) & no matrix stored, reconstruction 4.7\,s \\
+\midrule
+\multicolumn{2}{l}{\textit{Tuning (1D)}} \\
+Huber $a = 10^{-2},\,10^{-3},\,10^{-4}$ & 550, 2324, 19948 iterations; NRMSE 4.78, 2.89, $2.72\times10^{-3}$ \\
+Step multiplier $c \le 1.9,\ 2.1,\ 3$ & final cost 18.484, 18.599, 18.677 \\
+\bottomrule
+\end{tabular}
+\caption{TODO (your caption): validation, efficiency and tuning results.}
+\label{tab:results}
+\end{table}
+
 
 \section{2D reconstruction of the angiogram}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth, trim={0 0 425pt 0}, clip]{noise.pdf}
+\caption{}\label{fig:lambda-1d}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{angio_full_lambda.pdf}
+\caption{}\label{fig:lambda-2d}
+\end{subfigure}
+\caption{TODO (your caption): (a) 1D NRMSE vs $\lambda$ for each SNR, including noiseless; (b) full-resolution angiogram NRMSE vs $\lambda$ (all runs satisfied the stopping criterion).}
+\label{fig:lambda}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{angio_full.pdf}
+\caption{TODO (your caption): ground truth, zero-filled, best reconstruction ($\lambda \approx 17.5$) and error, on the same colour scale.}
+\label{fig:angio}
+\end{figure}
 I extended this procedure to the 2D angiogram. The DFT matrix had a 1\,GB memory requirement at full resolution, so I used a downsampled $44\times44$ version. The matrix-free FFT reduced reconstruction time 8.4 times (Table 1). The maximum difference between the two reconstructions was $1.5\times10^{-15}$, with a maximum difference of approximately $5\times10^{-13}$ between the two Fourier operators. This speed-up is expected to increase with image size due to the difference in computational time complexity ($O(n^2)$ versus $O(n\log n)$).
 
 I subsequently reconstructed the full $90\times90$ resolution angiogram with the FFT operator. By using $\lambda \approx 17.5$, the NRMSE went down from 0.582 for the zero-filled reconstruction to 0.040. This time, the $\lambda$ sweep produced a U-shaped plot with NRMSE values of 0.060 at $\lambda = 3.16$ and 0.073 at $\lambda = 63.1$, either side of the minimum of 0.040.
@@ -118,7 +182,6 @@ This result is explained by the fact that, unlike the 1D signal, the angiogram i
 Ultimately, the reconstructed image preserves the overall structure and intensity of the most prominent vessels and removes most of the aliasing. However, some faint background information is lost, as shown by the faint, spread-out errors in the error image.
 
 
-% TODO: Table 1 must include 44x44 explicit matrix memory (60 MB) and timings (39.5 s vs 4.7 s); the full-res lambda-sweep caption must say all runs satisfied the stopping criterion
 
 \section{Measurement noise}
 I added complex Gaussian noise ($\sigma = \mathrm{RMS}(\mathbf{s}_f)/10^{\mathrm{SNR}/20}$) to the measurements at SNRs from 40 through 10 decibels. The reconstruction still worked overall but accuracy decreased with more noise. The best 1D NRMSE increased from $3.43\times10^{-3}$ to 0.109, still $\sim$6.7 times lower than the zero-filled method at 10\,dB. In 2D, NRMSE went from 0.073 to 0.151 as SNR decreased from 30 to 20\,dB.
@@ -127,6 +190,14 @@ The optimum reconstruction parameters were not the same after introducing noise,
 
 
 \section{Sampling patterns}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{sampling_patterns.pdf}\\[2pt]
+\includegraphics[width=0.8\linewidth]{ssim.pdf}
+\caption{TODO (your caption): sampling masks at 33\% and reconstructions (top); mean NRMSE and SSIM per pattern over three seeds (bottom).}
+\label{fig:sampling}
+\end{figure}
 By investigating the energy distribution in k-space I found that the centre $20\times20$ square (only 4.9\% of the space) contained 69.8\% of the total energy. Central frequencies describe contrast, while outer frequencies describe fine details.
 
 I compared four patterns at 33\% sampling, using three seeds each and tweaking $\lambda$ per pattern. From lowest to highest NRMSE I found central square sampling had $0.098 \pm 0.002$, variable density had $0.163 \pm 0.059$, variable density lines had $0.282 \pm 0.141$ and uniform random had $0.319 \pm 0.116$ (mean $\pm$ standard deviation across seeds). SSIM produced the same ranking.
@@ -135,6 +206,13 @@ The worst seed of each random pattern missed $k=0$, and uniform seed 1 captured 
 
 
 \section{Extensions}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{undersampling_factor.pdf}
+\caption{TODO (your caption): NRMSE and SSIM vs undersampling factor $R$; dashed line marks the SSIM $\geq 0.9$ threshold.}
+\label{fig:R}
+\end{figure}
 For every tested undersampling factor $R$, central square sampling outperformed uniform random sampling. Using SSIM $\geq 0.9$ as a threshold for reconstruction quality, where the vessels still appear continuous, central square stayed acceptable up to $R=3$ (SSIM 0.935), while uniform random never met the threshold.
 
 L1 performed better than total variation (TV) on the angiogram (NRMSE 0.097 versus 0.183) since the thin vessels are more accurately represented by pixel sparsity than piecewise-constant regions. However, on the blurry angiogram, TV performed better since the differences between neighbouring pixels are sparser (NRMSE 0.037 versus 0.043, SSIM 0.991 versus 0.972).
